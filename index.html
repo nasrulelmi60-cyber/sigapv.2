@@ -1,0 +1,4161 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SIGAP — Sistem Informasi Guru, Alumni, dan Peserta Didik | SMP Negeri 2 Kualasimpang</title>
+  <!-- SheetJS / XLSX Library -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <script>
+    if (typeof XLSX === 'undefined') {
+      document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"><\/script>');
+    }
+  </script>
+  <style>
+    :root {
+      /* Pastel Aesthetic Palette */
+      --bg-app: #f7f9fb;
+      --bg-sidebar: #ffffff;
+      --bg-card: #ffffff;
+      --border-soft: #e2e8f0;
+      --border-subtle: #edf2f7;
+
+      /* Emerald Pastel */
+      --emerald-50: #ecfdf5;
+      --emerald-100: #d1fae5;
+      --emerald-200: #a7f3d0;
+      --emerald-600: #059669;
+      --emerald-700: #047857;
+      --emerald-800: #065f46;
+
+      /* Sky Blue Pastel */
+      --sky-50: #f0f9ff;
+      --sky-100: #e0f2fe;
+      --sky-200: #bae6fd;
+      --sky-600: #0284c7;
+      --sky-700: #0369a1;
+      --sky-800: #075985;
+
+      /* Cream Yellow / Amber Pastel */
+      --amber-50: #fefce8;
+      --amber-100: #fef9c3;
+      --amber-200: #fde68a;
+      --amber-600: #ca8a04;
+      --amber-700: #a16207;
+      --amber-800: #854d0e;
+
+      /* Rose / Red Pastel */
+      --rose-50: #fff1f2;
+      --rose-100: #ffe4e6;
+      --rose-200: #fecdd3;
+      --rose-600: #e11d48;
+      --rose-700: #be123c;
+      --rose-800: #9f1239;
+
+      /* Lavender Pastel Accent */
+      --lavender-50: #f5f3ff;
+      --lavender-100: #ede9fe;
+      --lavender-200: #ddd6fe;
+      --lavender-700: #6d28d9;
+
+      /* Typography */
+      --text-primary: #1e293b;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.05);
+      --shadow-lg: 0 10px 25px rgba(15, 23, 42, 0.08);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      line-height: 1.5;
+      font-size: 14px;
+      overflow-x: hidden;
+    }
+
+    /* Layout Shell */
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Sidebar Navigation (Left-Aligned) */
+    .sidebar {
+      width: 278px;
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border-soft);
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      z-index: 40;
+      transition: transform 0.25s ease;
+    }
+
+    .sidebar-brand {
+      padding: 16px 16px 14px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      background: linear-gradient(135deg, var(--emerald-50) 0%, var(--sky-50) 100%);
+    }
+
+    .sidebar-brand img {
+      width: 46px;
+      height: 46px;
+      object-fit: contain;
+      border-radius: 10px;
+      background: #ffffff;
+      padding: 3px;
+      border: 1px solid var(--emerald-200);
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .brand-info {
+      text-align: left;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .brand-title {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      color: var(--emerald-800);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .brand-badge {
+      font-size: 10px;
+      font-weight: 700;
+      background: var(--emerald-100);
+      color: var(--emerald-800);
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+
+    .brand-desc {
+      font-size: 10px;
+      color: var(--text-muted);
+      line-height: 1.25;
+      margin-top: 2px;
+    }
+
+    .brand-dev {
+      display: inline-block;
+      margin-top: 4px;
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: var(--sky-100);
+      color: var(--sky-800);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      border: 1px solid var(--sky-200);
+    }
+
+    .brand-subtitle {
+      font-size: 11px;
+      color: var(--text-secondary);
+      font-weight: 700;
+      margin-top: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sidebar-nav {
+      flex: 1;
+      padding: 12px 12px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .nav-section-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      padding: 10px 12px 4px;
+      text-align: left;
+    }
+
+    .nav-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      text-align: left;
+      gap: 11px;
+      padding: 9.5px 13px;
+      border: none;
+      background: transparent;
+      border-radius: var(--radius-sm);
+      color: var(--text-secondary);
+      font-size: 13.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .nav-item svg {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+      stroke-width: 2;
+    }
+
+    .nav-item span {
+      flex: 1;
+      text-align: left;
+      line-height: 1.3;
+    }
+
+    .nav-item:hover {
+      background: var(--sky-50);
+      color: var(--sky-800);
+    }
+
+    .nav-item.active {
+      background: var(--emerald-100);
+      color: var(--emerald-800);
+      font-weight: 700;
+      box-shadow: inset 3px 0 0 var(--emerald-600);
+    }
+
+    .nav-item.hidden-admin-menu {
+      background: var(--amber-50);
+      color: var(--amber-800);
+      border: 1px dashed var(--amber-200);
+      margin-bottom: 4px;
+    }
+
+    .nav-item.hidden-admin-menu:hover {
+      background: var(--amber-100);
+    }
+
+    .nav-item.hidden-admin-menu.active {
+      background: var(--amber-100);
+      color: var(--amber-800);
+      font-weight: 700;
+      border: 1px solid var(--amber-200);
+      box-shadow: inset 3px 0 0 var(--amber-600);
+    }
+
+    .sidebar-footer {
+      padding: 12px 14px;
+      border-top: 1px solid var(--border-subtle);
+      background: #fafbfd;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .autosave-pill {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--emerald-50);
+      color: var(--emerald-800);
+      font-weight: 600;
+      font-size: 11.5px;
+    }
+
+    .autosave-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--emerald-600);
+      flex-shrink: 0;
+    }
+
+    /* Main Content Area */
+    .main-area {
+      flex: 1;
+      margin-left: 278px;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    /* Top Header Bar */
+    .topbar {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border-soft);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      flex-wrap: wrap;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .mobile-menu-btn {
+      display: none;
+      background: var(--sky-50);
+      border: 1px solid var(--sky-200);
+      color: var(--sky-800);
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+    }
+
+    .page-heading h1 {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.25;
+    }
+
+    .page-heading p {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .tp-selector-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--sky-50);
+      border: 1px solid var(--sky-200);
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+    }
+
+    .tp-selector-box label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--sky-800);
+      white-space: nowrap;
+    }
+
+    .tp-selector-box select {
+      border: none;
+      background: transparent;
+      font-weight: 700;
+      font-size: 13px;
+      color: var(--sky-800);
+      cursor: pointer;
+      outline: none;
+    }
+
+    .lock-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.16s ease;
+    }
+
+    .lock-status-pill.locked {
+      background: var(--rose-50);
+      color: var(--rose-800);
+      border-color: var(--rose-200);
+    }
+
+    .lock-status-pill.unlocked {
+      background: var(--emerald-50);
+      color: var(--emerald-800);
+      border-color: var(--emerald-200);
+    }
+
+    .readonly-notice {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: var(--radius-sm);
+      background: var(--rose-50);
+      color: var(--rose-800);
+      border: 1px solid var(--rose-200);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .btn svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-emerald {
+      background: var(--emerald-100);
+      color: var(--emerald-800);
+      border-color: var(--emerald-200);
+    }
+    .btn-emerald:hover:not(:disabled) {
+      background: var(--emerald-200);
+    }
+
+    .btn-emerald-solid {
+      background: var(--emerald-600);
+      color: #ffffff;
+    }
+    .btn-emerald-solid:hover:not(:disabled) {
+      background: var(--emerald-700);
+    }
+
+    .btn-sky {
+      background: var(--sky-100);
+      color: var(--sky-800);
+      border-color: var(--sky-200);
+    }
+    .btn-sky:hover:not(:disabled) {
+      background: var(--sky-200);
+    }
+
+    .btn-amber {
+      background: var(--amber-100);
+      color: var(--amber-800);
+      border-color: var(--amber-200);
+    }
+    .btn-amber:hover:not(:disabled) {
+      background: var(--amber-200);
+    }
+
+    .btn-rose {
+      background: var(--rose-100);
+      color: var(--rose-800);
+      border-color: var(--rose-200);
+    }
+    .btn-rose:hover:not(:disabled) {
+      background: var(--rose-200);
+    }
+
+    .btn-rose-solid {
+      background: var(--rose-600);
+      color: #ffffff;
+    }
+    .btn-rose-solid:hover:not(:disabled) {
+      background: var(--rose-700);
+    }
+
+    .btn-outline {
+      background: #ffffff;
+      color: var(--text-secondary);
+      border-color: var(--border-soft);
+    }
+    .btn-outline:hover:not(:disabled) {
+      background: #f8fafc;
+      color: var(--text-primary);
+    }
+
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 12px;
+    }
+
+    .btn-xs {
+      padding: 4px 8px;
+      font-size: 11.5px;
+    }
+
+    /* Content Wrapper */
+    .content-wrapper {
+      padding: 22px 24px 40px;
+      max-width: 1600px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .view-section {
+      display: none;
+    }
+    .view-section.active {
+      display: block;
+      animation: fadeIn 0.2s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* KPI Cards Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .kpi-card {
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+      border: 1px solid transparent;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .kpi-card.pastel-emerald {
+      background: var(--emerald-50);
+      border-color: var(--emerald-200);
+    }
+    .kpi-card.pastel-sky {
+      background: var(--sky-50);
+      border-color: var(--sky-200);
+    }
+    .kpi-card.pastel-rose {
+      background: var(--rose-50);
+      border-color: var(--rose-200);
+    }
+    .kpi-card.pastel-amber {
+      background: var(--amber-50);
+      border-color: var(--amber-200);
+    }
+
+    .kpi-label {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 4px;
+    }
+
+    .pastel-emerald .kpi-label { color: var(--emerald-700); }
+    .pastel-sky .kpi-label { color: var(--sky-700); }
+    .pastel-rose .kpi-label { color: var(--rose-700); }
+    .pastel-amber .kpi-label { color: var(--amber-700); }
+
+    .kpi-value {
+      font-size: 28px;
+      font-weight: 800;
+      line-height: 1.15;
+      color: var(--text-primary);
+    }
+
+    .kpi-sub {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+
+    .kpi-icon-box {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .pastel-emerald .kpi-icon-box { background: var(--emerald-100); color: var(--emerald-700); }
+    .pastel-sky .kpi-icon-box { background: var(--sky-100); color: var(--sky-700); }
+    .pastel-rose .kpi-icon-box { background: var(--rose-100); color: var(--rose-700); }
+    .pastel-amber .kpi-icon-box { background: var(--amber-100); color: var(--amber-700); }
+
+    /* Cards & Panels */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+
+    .card-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: #fcfdfe;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-subtitle {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .card-body {
+      padding: 20px;
+    }
+
+    /* Filter & Action Toolbar */
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .filter-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      flex: 1;
+    }
+
+    .input-control, .select-control, .textarea-control {
+      padding: 8px 12px;
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      color: var(--text-primary);
+      background: #ffffff;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .input-control:focus, .select-control:focus, .textarea-control:focus {
+      border-color: var(--emerald-600);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.12);
+    }
+
+    .search-box {
+      min-width: 240px;
+      flex: 1;
+      max-width: 360px;
+    }
+
+    /* Tables */
+    .table-responsive {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-sm);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th, td {
+      padding: 10px 12px;
+      border: 1px solid var(--border-soft);
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    thead th {
+      background: var(--sky-50);
+      color: var(--sky-800);
+      font-weight: 700;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    tbody tr:nth-child(even) {
+      background: #fafcfd;
+    }
+
+    tbody tr:hover {
+      background: var(--emerald-50);
+    }
+
+    .text-center { text-align: center !important; }
+    .text-right { text-align: right !important; }
+    .font-bold { font-weight: 700 !important; }
+    .nowrap { white-space: nowrap; }
+
+    /* Matrix Recap Table Specifics */
+    .matrix-table th, .matrix-table td {
+      text-align: center;
+      padding: 9px 8px;
+      font-size: 12.5px;
+    }
+
+    .matrix-table th.row-label, .matrix-table td.row-label {
+      text-align: left;
+      font-weight: 700;
+      min-width: 155px;
+      padding-left: 14px;
+      background: #f8fafc;
+    }
+
+    .th-kls-7 { background: var(--sky-100) !important; color: var(--sky-800) !important; font-weight: 800; }
+    .sub-kls-7 { background: var(--sky-50) !important; color: var(--sky-800) !important; }
+
+    .th-kls-8 { background: var(--emerald-100) !important; color: var(--emerald-800) !important; font-weight: 800; }
+    .sub-kls-8 { background: var(--emerald-50) !important; color: var(--emerald-800) !important; }
+
+    .th-kls-9 { background: var(--amber-100) !important; color: var(--amber-800) !important; font-weight: 800; }
+    .sub-kls-9 { background: var(--amber-50) !important; color: var(--amber-800) !important; }
+
+    .th-total { background: var(--rose-100) !important; color: var(--rose-800) !important; font-weight: 800; }
+    .td-total-col { background: var(--rose-50) !important; color: var(--rose-800) !important; font-weight: 800; }
+
+    .row-jml-kelas td {
+      background: #f1f5f9 !important;
+      font-weight: 700;
+    }
+
+    .row-jml-level td.level-cell-7 {
+      background: var(--sky-50) !important;
+      color: var(--sky-800);
+      font-weight: 700;
+      line-height: 1.55;
+    }
+    .row-jml-level td.level-cell-8 {
+      background: var(--emerald-50) !important;
+      color: var(--emerald-800);
+      font-weight: 700;
+      line-height: 1.55;
+    }
+    .row-jml-level td.level-cell-9 {
+      background: var(--amber-50) !important;
+      color: var(--amber-800);
+      font-weight: 700;
+      line-height: 1.55;
+    }
+
+    .row-grand-total td {
+      background: var(--emerald-100) !important;
+      color: var(--emerald-800) !important;
+      font-weight: 800;
+      font-size: 13.5px;
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .badge-emerald { background: var(--emerald-100); color: var(--emerald-800); }
+    .badge-sky { background: var(--sky-100); color: var(--sky-800); }
+    .badge-amber { background: var(--amber-100); color: var(--amber-800); }
+    .badge-rose { background: var(--rose-100); color: var(--rose-800); }
+    .badge-lavender { background: var(--lavender-100); color: var(--lavender-700); }
+
+    /* Signature Block */
+    .signature-wrapper {
+      margin-top: 28px;
+      display: flex;
+      justify-content: flex-end;
+      padding-right: 24px;
+    }
+
+    .signature-box {
+      width: 310px;
+      text-align: left;
+      font-size: 13px;
+      color: var(--text-primary);
+    }
+
+    .signature-space {
+      height: 68px;
+    }
+
+    .signature-name {
+      font-weight: 800;
+      text-decoration: underline;
+    }
+
+    /* Official Kop Surat (Shown in Print & Preview) */
+    .kop-surat {
+      display: none;
+      align-items: center;
+      gap: 18px;
+      padding-bottom: 12px;
+      border-bottom: 3px double #0f172a;
+      margin-bottom: 18px;
+    }
+
+    .kop-surat img {
+      width: 78px;
+      height: 78px;
+      object-fit: contain;
+    }
+
+    .kop-text {
+      flex: 1;
+      text-align: center;
+    }
+
+    .kop-text .pemkab {
+      font-size: 14px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .kop-text .dinas {
+      font-size: 15px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .kop-text .sekolah {
+      font-size: 20px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      margin: 2px 0;
+    }
+
+    .kop-text .alamat {
+      font-size: 11.5px;
+      color: #334155;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      backdrop-filter: blur(2px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: #ffffff;
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 560px;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+      animation: modalPop 0.18s ease;
+    }
+
+    .modal-box.modal-lg {
+      max-width: 920px;
+    }
+
+    .modal-box.modal-xl {
+      max-width: 1140px;
+    }
+
+    @keyframes modalPop {
+      from { opacity: 0; transform: scale(0.96); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .modal-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: linear-gradient(135deg, var(--emerald-50), var(--sky-50));
+    }
+
+    .modal-header h3 {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .modal-close {
+      background: none;
+      border: none;
+      font-size: 22px;
+      line-height: 1;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 2px 6px;
+    }
+
+    .modal-body {
+      padding: 20px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .modal-footer {
+      padding: 14px 20px;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      background: #f8fafc;
+    }
+
+    /* Form Grid */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    .form-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .form-group.full-span {
+      grid-column: 1 / -1;
+    }
+
+    .form-group label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .form-section-title {
+      grid-column: 1 / -1;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--emerald-800);
+      background: var(--emerald-50);
+      padding: 7px 12px;
+      border-radius: 6px;
+      margin-top: 6px;
+      border-left: 3px solid var(--emerald-600);
+    }
+
+    /* Dropzone */
+    .dropzone {
+      border: 2px dashed var(--sky-200);
+      background: var(--sky-50);
+      border-radius: var(--radius-md);
+      padding: 32px 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .dropzone:hover, .dropzone.dragover {
+      background: var(--emerald-50);
+      border-color: var(--emerald-600);
+    }
+
+    /* Detail Key-Value Grid */
+    .detail-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px 18px;
+    }
+
+    .detail-item {
+      padding: 8px 10px;
+      background: #f8fafc;
+      border-radius: 6px;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .detail-item .dt-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .detail-item .dt-val {
+      font-size: 13px;
+      color: var(--text-primary);
+      font-weight: 600;
+      margin-top: 2px;
+      word-break: break-word;
+    }
+
+    /* Grade Input Table in Alumni Modal */
+    .grade-input {
+      width: 58px;
+      padding: 5px 6px;
+      text-align: center;
+      border: 1px solid var(--border-soft);
+      border-radius: 5px;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    .grade-input:focus {
+      border-color: var(--emerald-600);
+      outline: none;
+      background: var(--emerald-50);
+    }
+
+    /* Toast Notification */
+    .toast-container {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 200;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .toast {
+      padding: 12px 16px;
+      border-radius: var(--radius-sm);
+      background: #1e293b;
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      animation: slideInToast 0.2s ease;
+    }
+
+    .toast.success { background: var(--emerald-800); }
+    .toast.error { background: var(--rose-800); }
+    .toast.warning { background: var(--amber-800); }
+
+    @keyframes slideInToast {
+      from { opacity: 0; transform: translateX(20px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .sidebar {
+        transform: translateX(-100%);
+      }
+      .sidebar.open {
+        transform: translateX(0);
+      }
+      .main-area {
+        margin-left: 0;
+      }
+      .mobile-menu-btn {
+        display: inline-flex;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .kpi-grid {
+        grid-template-columns: 1fr;
+      }
+      .form-grid, .form-grid-3, .detail-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Official Print Styling (@media print) */
+    @media print {
+      @page {
+        size: A4 landscape;
+        margin: 12mm;
+      }
+
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+        font-size: 11px !important;
+      }
+
+      .sidebar, .topbar, .no-print, .btn, .toolbar, .kpi-grid, .toast-container, .modal-backdrop:not(.print-active-modal) {
+        display: none !important;
+      }
+
+      .main-area {
+        margin-left: 0 !important;
+        width: 100% !important;
+      }
+
+      .content-wrapper {
+        padding: 0 !important;
+        max-width: 100% !important;
+      }
+
+      .kop-surat {
+        display: flex !important;
+      }
+
+      .card {
+        border: none !important;
+        box-shadow: none !important;
+        margin: 0 !important;
+      }
+
+      .card-header {
+        background: none !important;
+        border-bottom: none !important;
+        padding: 6px 0 12px !important;
+        justify-content: center !important;
+        text-align: center !important;
+      }
+
+      .card-header .card-title {
+        font-size: 15px !important;
+        text-transform: uppercase;
+        justify-content: center;
+      }
+
+      .card-body {
+        padding: 0 !important;
+      }
+
+      .table-responsive {
+        overflow: visible !important;
+        border: none !important;
+      }
+
+      table, th, td {
+        border: 1px solid #334155 !important;
+        color: #000000 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      .signature-wrapper {
+        page-break-inside: avoid;
+        margin-top: 22px;
+      }
+
+      /* When printing a modal (like Alumni Transcript) */
+      body.printing-modal .app-shell {
+        display: none !important;
+      }
+      body.printing-modal .modal-backdrop.print-active-modal {
+        position: static !important;
+        display: block !important;
+        background: none !important;
+        padding: 0 !important;
+      }
+      body.printing-modal .modal-box {
+        box-shadow: none !important;
+        max-width: 100% !important;
+        max-height: none !important;
+        border-radius: 0 !important;
+      }
+      body.printing-modal .modal-header,
+      body.printing-modal .modal-footer {
+        display: none !important;
+      }
+      body.printing-modal .modal-body {
+        padding: 0 !important;
+        overflow: visible !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- SIDEBAR NAVIGATION (LEFT-ALIGNED) -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <img id="sidebarLogoImg" src="" alt="Logo SMPN 2 Kualasimpang" />
+        <div class="brand-info">
+          <div class="brand-title">SIGAP <span class="brand-badge">v2.0</span></div>
+          <div class="brand-desc">Sistem Informasi Guru, Alumni &amp; Peserta Didik</div>
+          <div class="brand-dev">Pengembang: NASRUL ELMI, M.Pd</div>
+          <div class="brand-subtitle" id="sidebarSchoolName">SMP Negeri 2 Kualasimpang</div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav" id="sidebarNav">
+        <div class="nav-section-label">Menu Utama</div>
+        <button class="nav-item active" data-view="view-rekap" onclick="switchView('view-rekap')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+          <span>Rekapitulasi Siswa</span>
+        </button>
+
+        <button class="nav-item" data-view="view-siswa" onclick="switchView('view-siswa')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span>Data Siswa Aktif</span>
+        </button>
+
+        <button class="nav-item" data-view="view-rombel" onclick="switchView('view-rombel')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          <span>Wali Kelas &amp; Rombel</span>
+        </button>
+
+        <button class="nav-item" data-view="view-edit-kelas" onclick="switchView('view-edit-kelas')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          <span>Edit Kelas Siswa</span>
+        </button>
+
+        <button class="nav-item" data-view="view-mutasi" onclick="switchView('view-mutasi')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+          <span>Riwayat Mutasi Siswa</span>
+        </button>
+
+        <button class="nav-item" data-view="view-alumni" onclick="switchView('view-alumni')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+          <span>Data Alumni &amp; Nilai</span>
+        </button>
+
+        <button class="nav-item" data-view="view-gtk" onclick="switchView('view-gtk')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <span>Data GTK</span>
+        </button>
+
+        <button class="nav-item" data-view="view-settings" onclick="switchView('view-settings')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l-.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>Pengaturan &amp; Cadangan</span>
+        </button>
+
+        <!-- HIDDEN ADMIN MENUS (Only visible when unlocked with 'jagadata') -->
+        <div id="adminHiddenSection" style="display:none;">
+          <div class="nav-section-label" style="color: var(--amber-800);">Menu Khusus Admin</div>
+          <button class="nav-item hidden-admin-menu" data-view="view-dapodik" onclick="switchView('view-dapodik')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <span>Upload Data Dapodik</span>
+          </button>
+
+          <button class="nav-item hidden-admin-menu" data-view="view-kenaikan" onclick="switchView('view-kenaikan')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="17 11 12 6 7 11"/><polyline points="17 18 12 13 7 18"/></svg>
+            <span>Naik Kelas &amp; Tinggal Kelas</span>
+          </button>
+        </div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="autosave-pill">
+          <span class="autosave-dot"></span>
+          <span id="autosaveStatus">Tersimpan Otomatis (Lokal)</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT AREA -->
+    <div class="main-area">
+      <!-- TOPBAR -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="mobile-menu-btn" onclick="toggleMobileSidebar()" aria-label="Menu">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <div class="page-heading">
+            <h1 id="topbarTitle">Rekapitulasi Peserta Didik</h1>
+            <p id="topbarSubtitle">Matriks jumlah siswa aktif per rombongan belajar dan jenis kelamin</p>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <div class="tp-selector-box">
+            <label for="globalTpSelect">Tahun Pelajaran:</label>
+            <select id="globalTpSelect" onchange="handleTpChange()">
+              <option value="2025/2026">2025/2026</option>
+              <option value="2026/2027">2026/2027</option>
+            </select>
+          </div>
+
+          <button type="button" id="lockPillBtn" class="lock-status-pill locked" onclick="openUnlockModal()" title="Klik untuk membuka/mengunci akses edit data siswa &amp; menu admin">
+            <svg id="lockIconSvg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            <span id="lockPillText">Terkunci</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- CONTENT WRAPPER -->
+      <main class="content-wrapper">
+        <!-- KOP SURAT RESMI (MUNCUL SAAT PRINT) -->
+        <div class="kop-surat" id="officialKopSurat">
+          <img id="kopLogoImg" src="" alt="Logo Kabupaten" />
+          <div class="kop-text">
+            <div class="pemkab" id="kopPemkab">PEMERINTAH KABUPATEN ACEH TAMIANG</div>
+            <div class="dinas" id="kopDinas">DINAS PENDIDIKAN DAN KEBUDAYAAN</div>
+            <div class="sekolah" id="kopSekolah">SMP NEGERI 2 KUALASIMPANG</div>
+            <div class="alamat" id="kopAlamat">Jl. Cut Nyak Dhien, Kota Kualasimpang, Kab. Aceh Tamiang — NPSN: 10104269</div>
+          </div>
+        </div>
+
+        <!-- ========================================================== -->
+        <!-- VIEW 1: REKAPITULASI SISWA                                 -->
+        <!-- ========================================================== -->
+        <section id="view-rekap" class="view-section active">
+          <div class="kpi-grid">
+            <div class="kpi-card pastel-emerald">
+              <div>
+                <div class="kpi-label">Total Siswa Aktif</div>
+                <div class="kpi-value" id="kpiTotalSiswa">0</div>
+                <div class="kpi-sub" id="kpiSubTotal">TP 2025/2026</div>
+              </div>
+              <div class="kpi-icon-box">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              </div>
+            </div>
+
+            <div class="kpi-card pastel-sky">
+              <div>
+                <div class="kpi-label">Siswa Laki-Laki (L)</div>
+                <div class="kpi-value" id="kpiTotalL">0</div>
+                <div class="kpi-sub" id="kpiPersenL">0% dari total aktif</div>
+              </div>
+              <div class="kpi-icon-box">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="7" r="4"/><path d="M5.5 21a6.5 6.5 0 0 1 13 0"/></svg>
+              </div>
+            </div>
+
+            <div class="kpi-card pastel-rose">
+              <div>
+                <div class="kpi-label">Siswa Perempuan (P)</div>
+                <div class="kpi-value" id="kpiTotalP">0</div>
+                <div class="kpi-sub" id="kpiPersenP">0% dari total aktif</div>
+              </div>
+              <div class="kpi-icon-box">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="7" r="4"/><path d="M5.5 21a6.5 6.5 0 0 1 13 0"/></svg>
+              </div>
+            </div>
+
+            <div class="kpi-card pastel-amber">
+              <div>
+                <div class="kpi-label">Rombongan Belajar</div>
+                <div class="kpi-value" id="kpiTotalRombel">18</div>
+                <div class="kpi-sub" id="kpiBelumKelasNote">0 siswa belum masuk kelas</div>
+              </div>
+              <div class="kpi-icon-box">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Rekapitulasi Keadaan Peserta Didik — TP <span id="rekapTitleTp">2025/2026</span></div>
+                <div class="card-subtitle">Distribusi siswa aktif berdasarkan tingkat kelas (VII, VIII, IX), rombel, dan jenis kelamin</div>
+              </div>
+              <div class="no-print" style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-emerald btn-sm" onclick="exportRekapExcel()">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                  Export Excel
+                </button>
+                <button type="button" class="btn btn-sky btn-sm" onclick="window.print()">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+                  Cetak Laporan
+                </button>
+              </div>
+            </div>
+
+            <div class="card-body">
+              <div class="table-responsive">
+                <table class="matrix-table" id="matrixRekapTable">
+                  <!-- Dirender dinamis oleh JavaScript -->
+                </table>
+              </div>
+
+              <!-- Tanda Tangan Kepala Sekolah -->
+              <div class="signature-wrapper">
+                <div class="signature-box">
+                  <div id="sigTempatTanggal">Kualasimpang, 11 Desember 2026</div>
+                  <div>Kepala Sekolah,</div>
+                  <div class="signature-space"></div>
+                  <div class="signature-name" id="sigNamaKepsek">Drs. H. Ahmad Fauzi, M.Pd</div>
+                  <div>NIP. <span id="sigNipKepsek">19680514 199412 1 002</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================================== -->
+        <!-- VIEW 2: DATA SISWA AKTIF                                   -->
+        <!-- ========================================================== -->
+        <section id="view-siswa" class="view-section">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Daftar Peserta Didik Aktif — TP <span id="siswaTitleTp">2025/2026</span></div>
+                <div class="card-subtitle">Lihat biodata siswa aktif, pencarian cepat, dan ekspor data ke Excel</div>
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                <!-- Keterangan saat terkunci -->
+                <span id="siswaLockedNotice" class="readonly-notice">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                  Mode Baca (Buka kunci untuk Tambah/Edit Siswa)
+                </span>
+
+                <!-- Tombol Tambah Siswa hanya muncul jika mode kunci terbuka -->
+                <button type="button" id="btnTambahSiswaAdmin" class="btn btn-emerald-solid btn-sm" style="display:none;" onclick="openSiswaModal()">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                  Tambah Siswa
+                </button>
+
+                <button type="button" class="btn btn-sky btn-sm" onclick="exportSiswaExcel()">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                  Export Excel
+                </button>
+              </div>
+            </div>
+
+            <div class="card-body">
+              <div class="toolbar">
+                <div class="filter-group">
+                  <input type="text" id="siswaSearchInput" class="input-control search-box" placeholder="Cari Nama, NISN, NIPD, atau Orang Tua..." oninput="renderSiswaTable()" />
+                  <select id="siswaFilterKelas" class="select-control" onchange="renderSiswaTable()">
+                    <option value="ALL">Semua Kelas</option>
+                  </select>
+                  <select id="siswaFilterJK" class="select-control" onchange="renderSiswaTable()">
+                    <option value="ALL">Semua L/P</option>
+                    <option value="L">Laki-laki (L)</option>
+                    <option value="P">Perempuan (P)</option>
+                  </select>
+                </div>
+                <div style="font-size:12.5px; font-weight:600; color:var(--text-secondary);">
+                  Menampilkan <span id="siswaCountBadge" class="badge badge-emerald">0</span> siswa
+                </div>
+              </div>
+
+              <div class="table-responsive">
+                <table>
+                  <thead>
+                    <tr>
+                      <th class="text-center" style="width:45px;">No</th>
+                      <th>NISN / NIPD</th>
+                      <th>Nama Peserta Didik</th>
+                      <th class="text-center">L/P</th>
+                      <th class="text-center">Kelas</th>
+                      <th>Tempat, Tgl Lahir</th>
+                      <th>Nama Orang Tua</th>
+                      <th class="text-center" style="width:165px;">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody id="siswaTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================================== -->
+        <!-- VIEW 3: WALI KELAS & ROMBEL                                -->
+        <!-- ========================================================== -->
+        <section id="view-rombel" class="view-section">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Pengaturan Rombongan Belajar &amp; Wali Kelas</div>
+                <div class="card-subtitle">Atur daftar rombel aktif, wali kelas pengampu, dan pantau jumlah siswa per kelas</div>
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-emerald-solid btn-sm" onclick="openTambahRombelModal()">
+                  + Tambah Rombel Baru
+                </button>
+              </div>
+            </div>
+
+            <div class="card-body">
+              <div class="table-responsive">
+                <table>
+                  <thead>
+                    <tr>
+                      <th class="text-center" style="width:50px;">No</th>
+                      <th class="text-center">Tingkat</th>
+                      <th class="text-center">Nama Rombel</th>
+                      <th>Nama Wali Kelas</th>
+                      <th>NIP Wali Kelas</th>
+                      <th class="text-center">L</th>
+                      <th class="text-center">P</th>
+                      <th class="text-center">Jumlah</th>
+                      <th class="text-center" style="width:140px;">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody id="rombelTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================================== -->
+        <!-- VIEW 4: EDIT KELAS SISWA                                   -->
+        <!-- ========================================================== -->
+        <section id="view-edit-kelas" class="view-section">
+          <div class="kpi-grid">
+            <div class="kpi-card pastel-sky">
+              <div>
+                <div class="kpi-label">Total Siswa Aktif</div>
+                <div class="kpi-value" id="ekTotalSiswa">0</div>
+                <div class="kpi-sub">Tahun Pelajaran aktif</div>
+              </div>
+              <div class="kpi-icon-box">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+              </div>
+            </div>
+
+            <div class="kpi-card pastel-emerald">
+              <div>
+                <div class="kpi-label">Sudah Masuk Rombel</div>
+                <div class="kpi-value" id="ekSudahKelas">0</div>
+                <div class="kpi-sub">Sudah ditempatkan di kelas</div>
+              </div>
+              <div class="kpi-icon-box">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+              </div>
+            </div>
+
+            <div class="kpi-card pastel-rose">
+              <div>
+                <div class="kpi-label">Belum Punya Kelas</div>
+                <div class="kpi-value" id="ekBelumKelas">0</div>
+                <div class="kpi-sub">Perlu penempatan rombel</div>
+              </div>
+              <div class="kpi-icon-box">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+              </div>
+            </div>
+
+            <div class="kpi-card pastel-amber">
+              <div>
+                <div class="kpi-label">Siswa Dipilih</div>
+                <div class="kpi-value" id="ekTerpilihCount">0</div>
+                <div class="kpi-sub">Siap dipindah massal</div>
+              </div>
+              <div class="kpi-icon-box">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 12l2 2 4-4"/></svg>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Edit Kelas &amp; Penempatan Rombel Siswa</div>
+                <div class="card-subtitle">Setiap perubahan kelas otomatis tercatat ke dalam Riwayat Mutasi Siswa</div>
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                <span id="ekLockedNotice" class="readonly-notice">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                  Terkunci (Buka kunci untuk mengubah kelas)
+                </span>
+                <button type="button" class="btn btn-amber btn-sm" onclick="switchView('view-mutasi')">Lihat Riwayat Mutasi</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="resetFilterEditKelas()">Reset Filter</button>
+              </div>
+            </div>
+
+            <div class="card-body">
+              <div class="toolbar">
+                <div class="filter-group">
+                  <input type="text" id="ekSearchInput" class="input-control search-box" placeholder="Cari Nama Siswa, NISN, atau NIPD..." oninput="renderEditKelasTable()" />
+                  <select id="ekFilterKelas" class="select-control" onchange="renderEditKelasTable()">
+                    <option value="ALL">Semua Kelas</option>
+                    <option value="NONE">Belum Ada Kelas</option>
+                  </select>
+                  <select id="ekFilterJK" class="select-control" onchange="renderEditKelasTable()">
+                    <option value="ALL">Semua L/P</option>
+                    <option value="L">Laki-laki (L)</option>
+                    <option value="P">Perempuan (P)</option>
+                  </select>
+                </div>
+
+                <!-- Panel Pindah Massal (Hanya muncul saat Admin Terbuka) -->
+                <div id="ekMassalPanel" style="display:none; align-items:center; gap:8px; flex-wrap:wrap; background:var(--emerald-50); padding:6px 12px; border-radius:8px; border:1px solid var(--emerald-200);">
+                  <span style="font-size:12px; font-weight:700; color:var(--emerald-800);">Pindah Massal ke:</span>
+                  <select id="ekTargetKelasMassal" class="select-control" style="padding:6px 10px;">
+                    <option value="">-- Pilih Kelas Tujuan --</option>
+                  </select>
+                  <button type="button" id="btnApplyMassal" class="btn btn-emerald-solid btn-sm" onclick="terapkanPindahKelasMassal()" disabled>
+                    Terapkan (<span id="ekBtnCount">0</span>)
+                  </button>
+                </div>
+              </div>
+
+              <div class="table-responsive">
+                <table>
+                  <thead>
+                    <tr>
+                      <th class="text-center" style="width:40px;">
+                        <input type="checkbox" id="ekCheckAll" onchange="togglePilihSemuaEditKelas(this)" />
+                      </th>
+                      <th class="text-center" style="width:48px;">No</th>
+                      <th>NISN / NIPD</th>
+                      <th>Nama Lengkap Siswa</th>
+                      <th class="text-center">L/P</th>
+                      <th class="text-center">Kelas Saat Ini</th>
+                      <th style="width:220px;">Ubah ke Kelas Baru</th>
+                      <th class="text-center" style="width:105px;">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody id="ekTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================================== -->
+        <!-- VIEW 5: RIWAYAT MUTASI SISWA                               -->
+        <!-- ========================================================== -->
+        <section id="view-mutasi" class="view-section">
+          <div class="kpi-grid">
+            <div class="kpi-card pastel-sky">
+              <div>
+                <div class="kpi-label">Total Catatan Mutasi</div>
+                <div class="kpi-value" id="mutTotalCount">0</div>
+                <div class="kpi-sub">Seluruh riwayat tercatat</div>
+              </div>
+              <div class="kpi-icon-box">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+              </div>
+            </div>
+
+            <div class="kpi-card pastel-emerald">
+              <div>
+                <div class="kpi-label">Mutasi Masuk</div>
+                <div class="kpi-value" id="mutMasukCount">0</div>
+                <div class="kpi-sub">Siswa pindahan masuk</div>
+              </div>
+              <div class="kpi-icon-box">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+              </div>
+            </div>
+
+            <div class="kpi-card pastel-rose">
+              <div>
+                <div class="kpi-label">Mutasi Keluar</div>
+                <div class="kpi-value" id="mutKeluarCount">0</div>
+                <div class="kpi-sub">Pindah sekolah / keluar</div>
+              </div>
+              <div class="kpi-icon-box">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+              </div>
+            </div>
+
+            <div class="kpi-card pastel-amber">
+              <div>
+                <div class="kpi-label">Pindah Rombel / Kelas</div>
+                <div class="kpi-value" id="mutRombelCount">0</div>
+                <div class="kpi-sub">Perubahan internal kelas</div>
+              </div>
+              <div class="kpi-icon-box">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Buku &amp; Riwayat Mutasi Peserta Didik</div>
+                <div class="card-subtitle">Rekam jejak perpindahan kelas, mutasi masuk, dan mutasi keluar peserta didik</div>
+              </div>
+              <div class="no-print" style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                <button type="button" id="btnCatatMutasiAdmin" class="btn btn-emerald-solid btn-sm" style="display:none;" onclick="openMutasiModal()">
+                  + Catat Mutasi Masuk / Keluar
+                </button>
+                <button type="button" class="btn btn-emerald btn-sm" onclick="exportMutasiExcel()">
+                  Export Excel
+                </button>
+                <button type="button" class="btn btn-sky btn-sm" onclick="window.print()">
+                  Cetak Riwayat
+                </button>
+              </div>
+            </div>
+
+            <div class="card-body">
+              <div class="toolbar">
+                <div class="filter-group">
+                  <input type="text" id="mutSearchInput" class="input-control search-box" placeholder="Cari Nama Siswa, NISN, No. Surat, atau Keterangan..." oninput="renderMutasiTable()" />
+                  <select id="mutFilterJenis" class="select-control" onchange="renderMutasiTable()">
+                    <option value="ALL">Semua Jenis Mutasi</option>
+                    <option value="Mutasi Masuk">Mutasi Masuk</option>
+                    <option value="Mutasi Keluar">Mutasi Keluar</option>
+                    <option value="Pindah Rombel">Pindah Rombel / Kelas</option>
+                    <option value="Kenaikan Kelas">Kenaikan Kelas</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="table-responsive">
+                <table>
+                  <thead>
+                    <tr>
+                      <th class="text-center" style="width:45px;">No</th>
+                      <th class="nowrap">Tanggal</th>
+                      <th>NISN</th>
+                      <th>Nama Peserta Didik</th>
+                      <th class="text-center">L/P</th>
+                      <th class="text-center">Jenis Mutasi</th>
+                      <th>Perubahan / Asal &amp; Tujuan</th>
+                      <th>No. Surat / Keterangan</th>
+                      <th class="text-center no-print" style="width:85px;">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody id="mutasiTableBody"></tbody>
+                </table>
+              </div>
+
+              <!-- Tanda Tangan Kepala Sekolah saat cetak -->
+              <div class="signature-wrapper">
+                <div class="signature-box">
+                  <div id="sigTempatTanggalMut">Kualasimpang, 11 Desember 2026</div>
+                  <div>Kepala Sekolah,</div>
+                  <div class="signature-space"></div>
+                  <div class="signature-name" id="sigNamaKepsekMut">Drs. H. Ahmad Fauzi, M.Pd</div>
+                  <div>NIP. <span id="sigNipKepsekMut">19680514 199412 1 002</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================================== -->
+        <!-- VIEW 6: DATA ALUMNI & NILAI                                -->
+        <!-- ========================================================== -->
+        <section id="view-alumni" class="view-section">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Buku Induk Alumni &amp; Rekap Nilai Ijazah</div>
+                <div class="card-subtitle">Arsip peserta didik yang telah lulus beserta nilai akhir dan cetak transkrip</div>
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-emerald-solid btn-sm" onclick="openAlumniModal()">
+                  + Tambah Data Alumni
+                </button>
+              </div>
+            </div>
+
+            <div class="card-body">
+              <div class="toolbar">
+                <div class="filter-group">
+                  <input type="text" id="alumniSearchInput" class="input-control search-box" placeholder="Cari Nama Alumni, NISN, atau No. Ijazah..." oninput="renderAlumniTable()" />
+                  <select id="alumniFilterTahun" class="select-control" onchange="renderAlumniTable()">
+                    <option value="ALL">Semua Tahun Lulus</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="table-responsive">
+                <table>
+                  <thead>
+                    <tr>
+                      <th class="text-center" style="width:45px;">No</th>
+                      <th>NISN</th>
+                      <th>Nama Alumni</th>
+                      <th class="text-center">L/P</th>
+                      <th class="text-center">Tahun Lulus</th>
+                      <th>No. Seri Ijazah</th>
+                      <th class="text-center">Rata-rata Nilai</th>
+                      <th class="text-center" style="width:170px;">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody id="alumniTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================================== -->
+        <!-- VIEW 7: DATA GTK                                           -->
+        <!-- ========================================================== -->
+        <section id="view-gtk" class="view-section">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Data Guru dan Tenaga Kependidikan (GTK)</div>
+                <div class="card-subtitle">Direktori pendidik dan tenaga kependidikan SMP Negeri 2 Kualasimpang</div>
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-emerald-solid btn-sm" onclick="openGtkModal()">
+                  + Tambah GTK
+                </button>
+              </div>
+            </div>
+
+            <div class="card-body">
+              <div class="toolbar">
+                <div class="filter-group">
+                  <input type="text" id="gtkSearchInput" class="input-control search-box" placeholder="Cari Nama GTK, NIP, NUPTK, atau Mapel..." oninput="renderGtkTable()" />
+                  <select id="gtkFilterJenis" class="select-control" onchange="renderGtkTable()">
+                    <option value="ALL">Semua Jenis PTK</option>
+                    <option value="Guru">Guru</option>
+                    <option value="Tenaga Kependidikan">Tenaga Kependidikan</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="table-responsive">
+                <table>
+                  <thead>
+                    <tr>
+                      <th class="text-center" style="width:45px;">No</th>
+                      <th>Nama Lengkap &amp; Gelar</th>
+                      <th>NIP / NUPTK</th>
+                      <th class="text-center">L/P</th>
+                      <th>Jenis PTK</th>
+                      <th>Status</th>
+                      <th>Mata Pelajaran / Tugas</th>
+                      <th class="text-center" style="width:130px;">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody id="gtkTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================================== -->
+        <!-- VIEW 8: PENGATURAN & CADANGAN                              -->
+        <!-- ========================================================== -->
+        <section id="view-settings" class="view-section">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Identitas Sekolah &amp; Penandatangan Laporan</div>
+                <div class="card-subtitle">Informasi ini tampil pada Kop Surat dan kolom tanda tangan saat laporan dicetak</div>
+              </div>
+              <button type="button" class="btn btn-emerald-solid btn-sm" onclick="saveSettingsForm()">Simpan Pengaturan</button>
+            </div>
+            <div class="card-body">
+              <div class="form-grid">
+                <div class="form-group">
+                  <label>Pemerintah Kabupaten / Kota</label>
+                  <input type="text" id="setPemkab" class="input-control" />
+                </div>
+                <div class="form-group">
+                  <label>Nama Dinas</label>
+                  <input type="text" id="setDinas" class="input-control" />
+                </div>
+                <div class="form-group">
+                  <label>Nama Sekolah</label>
+                  <input type="text" id="setSekolah" class="input-control" />
+                </div>
+                <div class="form-group">
+                  <label>NPSN</label>
+                  <input type="text" id="setNpsn" class="input-control" />
+                </div>
+                <div class="form-group full-span">
+                  <label>Alamat Lengkap Sekolah</label>
+                  <input type="text" id="setAlamat" class="input-control" />
+                </div>
+                <div class="form-group">
+                  <label>Nama Kepala Sekolah</label>
+                  <input type="text" id="setKepsek" class="input-control" />
+                </div>
+                <div class="form-group">
+                  <label>NIP Kepala Sekolah</label>
+                  <input type="text" id="setNipKepsek" class="input-control" />
+                </div>
+                <div class="form-group">
+                  <label>Tempat &amp; Tanggal Tanda Tangan</label>
+                  <input type="text" id="setTempatTgl" class="input-control" />
+                </div>
+                <div class="form-group">
+                  <label>Ganti Logo Sekolah (PNG/JPG)</label>
+                  <input type="file" id="setLogoFile" class="input-control" accept="image/*" onchange="handleLogoUpload(event)" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Cadangkan (Backup) &amp; Pulihkan Database Lokal</div>
+                <div class="card-subtitle">Simpan seluruh database aplikasi ke file JSON agar aman saat berpindah komputer</div>
+              </div>
+            </div>
+            <div class="card-body" style="display:flex; gap:12px; flex-wrap:wrap; align-items:center;">
+              <button type="button" class="btn btn-sky" onclick="exportBackupJson()">
+                Download Backup (.JSON)
+              </button>
+              <label class="btn btn-emerald" style="cursor:pointer;">
+                Restore dari File (.JSON)
+                <input type="file" accept=".json" style="display:none;" onchange="importBackupJson(event)" />
+              </label>
+              <button type="button" class="btn btn-rose" onclick="resetToDefaultData()">
+                Reset ke Data Contoh Awal
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================================== -->
+        <!-- VIEW 9: UPLOAD DATA DAPODIK (ADMIN ONLY)                   -->
+        <!-- ========================================================== -->
+        <section id="view-dapodik" class="view-section">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Import Data Peserta Didik dari Excel Dapodik</div>
+                <div class="card-subtitle">Unggah file .xlsx / .xls unduhan Dapodik ke Tahun Pelajaran aktif</div>
+              </div>
+              <button type="button" class="btn btn-sky btn-sm" onclick="downloadTemplateDapodik()">
+                Download Template Excel
+              </button>
+            </div>
+            <div class="card-body">
+              <div class="dropzone" onclick="document.getElementById('dapodikFileInput').click()">
+                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--sky-700)" stroke-width="2" style="margin-bottom:8px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                <div style="font-weight:700; font-size:15px; color:var(--sky-800);">Klik di sini untuk memilih file Excel Dapodik (.xlsx / .xls)</div>
+                <div style="font-size:12.5px; color:var(--text-muted); margin-top:4px;">Kolom yang dikenali otomatis: Nama, NISN, NIPD, JK (L/P), Rombel/Kelas, Tempat Lahir, Tanggal Lahir, Agama, Nama Ayah, Nama Ibu, Alamat</div>
+                <input type="file" id="dapodikFileInput" accept=".xlsx,.xls" style="display:none;" onchange="handleDapodikUpload(event)" />
+              </div>
+              <div id="dapodikPreviewBox" style="margin-top:16px;"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================================== -->
+        <!-- VIEW 10: NAIK KELAS & TINGGAL KELAS (ADMIN ONLY)           -->
+        <!-- ========================================================== -->
+        <section id="view-kenaikan" class="view-section">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Proses Kenaikan Kelas &amp; Kelulusan Akhir Tahun</div>
+                <div class="card-subtitle">Salin siswa aktif ke Tahun Pelajaran berikutnya secara otomatis (Kelas 7 → 8, Kelas 8 → 9, Kelas 9 → Alumni)</div>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="form-grid" style="margin-bottom:16px;">
+                <div class="form-group">
+                  <label>Dari Tahun Pelajaran Asal</label>
+                  <select id="knTpAsal" class="select-control" onchange="renderKenaikanPreview()">
+                    <option value="2025/2026">2025/2026</option>
+                    <option value="2026/2027">2026/2027</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Ke Tahun Pelajaran Tujuan</label>
+                  <input type="text" id="knTpTujuan" class="input-control" value="2026/2027" />
+                </div>
+              </div>
+
+              <p style="font-size:12.5px; color:var(--text-secondary); margin-bottom:12px;">
+                Centang kotak <strong>Tinggal Kelas</strong> jika ada siswa yang tidak naik tingkat. Setelah diproses, Anda dapat mengatur ulang pembagian paralel kelas (A–F) melalui menu <strong>Edit Kelas Siswa</strong>.
+              </p>
+
+              <div class="table-responsive" style="margin-bottom:16px;">
+                <table>
+                  <thead>
+                    <tr>
+                      <th class="text-center" style="width:45px;">No</th>
+                      <th>NISN</th>
+                      <th>Nama Siswa</th>
+                      <th class="text-center">Kelas Asal</th>
+                      <th class="text-center">Tinggal Kelas?</th>
+                      <th class="text-center">Proyeksi Status / Kelas Baru</th>
+                    </tr>
+                  </thead>
+                  <tbody id="kenaikanTableBody"></tbody>
+                </table>
+              </div>
+
+              <button type="button" class="btn btn-emerald-solid" onclick="prosesKenaikanKelas()">
+                Proses Kenaikan Kelas &amp; Kelulusan Sekarang
+              </button>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- ====================================================================== -->
+  <!-- MODALS                                                                 -->
+  <!-- ====================================================================== -->
+
+  <!-- MODAL BUKA KUNCI ADMIN -->
+  <div class="modal-backdrop" id="modalUnlock">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="modalUnlockTitle">Buka Kunci Edit Data Siswa &amp; Menu Admin</h3>
+        <button type="button" class="modal-close" onclick="closeModal('modalUnlock')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p id="modalUnlockDesc" style="font-size:13px; color:var(--text-secondary); margin-bottom:12px;">
+          Masukkan kode sandi admin untuk mengaktifkan fitur <strong>Tambah/Edit/Hapus Data Siswa</strong>, <strong>Edit Kelas Siswa</strong>, <strong>Catat Mutasi</strong>, serta menu khusus admin.
+        </p>
+        <div class="form-group" id="unlockInputGroup">
+          <label>Kode Sandi Admin</label>
+          <input type="password" id="adminPasswordInput" class="input-control" placeholder="Masukkan sandi..." onkeydown="if(event.key==='Enter') submitAdminUnlock()" />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" onclick="closeModal('modalUnlock')">Batal</button>
+        <button type="button" id="btnSubmitUnlock" class="btn btn-emerald-solid" onclick="submitAdminUnlock()">Buka Kunci</button>
+        <button type="button" id="btnLockAgain" class="btn btn-rose-solid" style="display:none;" onclick="lockAdminNow()">Kunci Kembali</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL TAMBAH / EDIT SISWA -->
+  <div class="modal-backdrop" id="modalSiswa">
+    <div class="modal-box modal-lg">
+      <div class="modal-header">
+        <h3 id="modalSiswaTitle">Tambah Peserta Didik Baru</h3>
+        <button type="button" class="modal-close" onclick="closeModal('modalSiswa')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="formSiswaId" />
+        <div class="form-grid">
+          <div class="form-section-title">Identitas Utama Peserta Didik</div>
+          <div class="form-group">
+            <label>Nama Lengkap *</label>
+            <input type="text" id="formSiswaNama" class="input-control" required />
+          </div>
+          <div class="form-group">
+            <label>Rombel / Kelas</label>
+            <select id="formSiswaKelas" class="select-control"></select>
+          </div>
+          <div class="form-group">
+            <label>NISN</label>
+            <input type="text" id="formSiswaNisn" class="input-control" />
+          </div>
+          <div class="form-group">
+            <label>NIPD / NIS</label>
+            <input type="text" id="formSiswaNipd" class="input-control" />
+          </div>
+          <div class="form-group">
+            <label>Jenis Kelamin</label>
+            <select id="formSiswaJk" class="select-control">
+              <option value="L">Laki-laki (L)</option>
+              <option value="P">Perempuan (P)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Agama</label>
+            <select id="formSiswaAgama" class="select-control">
+              <option value="Islam">Islam</option>
+              <option value="Kristen">Kristen</option>
+              <option value="Katolik">Katolik</option>
+              <option value="Hindu">Hindu</option>
+              <option value="Buddha">Buddha</option>
+              <option value="Konghucu">Konghucu</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Tempat Lahir</label>
+            <input type="text" id="formSiswaTempatLahir" class="input-control" />
+          </div>
+          <div class="form-group">
+            <label>Tanggal Lahir</label>
+            <input type="date" id="formSiswaTglLahir" class="input-control" />
+          </div>
+          <div class="form-section-title">Data Orang Tua &amp; Alamat</div>
+          <div class="form-group">
+            <label>Nama Ayah</label>
+            <input type="text" id="formSiswaAyah" class="input-control" />
+          </div>
+          <div class="form-group">
+            <label>Nama Ibu</label>
+            <input type="text" id="formSiswaIbu" class="input-control" />
+          </div>
+          <div class="form-group full-span">
+            <label>Alamat Domisili</label>
+            <input type="text" id="formSiswaAlamat" class="input-control" />
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" onclick="closeModal('modalSiswa')">Batal</button>
+        <button type="button" class="btn btn-emerald-solid" onclick="saveSiswaForm()">Simpan Data Siswa</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DETAIL SISWA -->
+  <div class="modal-backdrop" id="modalDetailSiswa">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>Detail Biodata Peserta Didik</h3>
+        <button type="button" class="modal-close" onclick="closeModal('modalDetailSiswa')">&times;</button>
+      </div>
+      <div class="modal-body" id="detailSiswaBody"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-sky" onclick="closeModal('modalDetailSiswa')">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL CATAT MUTASI MASUK / KELUAR -->
+  <div class="modal-backdrop" id="modalMutasi">
+    <div class="modal-box modal-lg">
+      <div class="modal-header">
+        <h3>Catat Mutasi Peserta Didik (Masuk / Keluar)</h3>
+        <button type="button" class="modal-close" onclick="closeModal('modalMutasi')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Jenis Mutasi *</label>
+            <select id="formMutJenis" class="select-control" onchange="toggleFormMutasiMode()">
+              <option value="Mutasi Keluar">Mutasi Keluar (Pindah Sekolah / Keluar)</option>
+              <option value="Mutasi Masuk">Mutasi Masuk (Siswa Pindahan Baru)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Tanggal Mutasi *</label>
+            <input type="date" id="formMutTanggal" class="input-control" />
+          </div>
+
+          <!-- Mode Mutasi Keluar: pilih dari siswa aktif -->
+          <div class="form-group full-span" id="mutKeluarSelectGroup">
+            <label>Pilih Peserta Didik Aktif *</label>
+            <select id="formMutSiswaId" class="select-control"></select>
+          </div>
+
+          <!-- Mode Mutasi Masuk: input biodata singkat siswa baru -->
+          <div id="mutMasukInputGroup" style="display:none; grid-column:1/-1;">
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Nama Lengkap Siswa Baru *</label>
+                <input type="text" id="formMutNamaBaru" class="input-control" />
+              </div>
+              <div class="form-group">
+                <label>NISN</label>
+                <input type="text" id="formMutNisnBaru" class="input-control" />
+              </div>
+              <div class="form-group">
+                <label>Jenis Kelamin</label>
+                <select id="formMutJkBaru" class="select-control">
+                  <option value="L">Laki-laki (L)</option>
+                  <option value="P">Perempuan (P)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Ditempatkan di Kelas</label>
+                <select id="formMutKelasBaru" class="select-control"></select>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label id="lblMutSekolah">Sekolah Tujuan / Alasan Keluar *</label>
+            <input type="text" id="formMutSekolah" class="input-control" placeholder="Contoh: Pindah ke SMPN 1 Langsa" />
+          </div>
+          <div class="form-group">
+            <label>Nomor Surat Keterangan Pindah</label>
+            <input type="text" id="formMutNoSurat" class="input-control" placeholder="Contoh: 421.3/115/2026" />
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" onclick="closeModal('modalMutasi')">Batal</button>
+        <button type="button" class="btn btn-emerald-solid" onclick="saveMutasiForm()">Simpan Catatan Mutasi</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL EDIT WALI KELAS / TAMBAH ROMBEL -->
+  <div class="modal-backdrop" id="modalRombel">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="modalRombelTitle">Edit Wali Kelas Rombel</h3>
+        <button type="button" class="modal-close" onclick="closeModal('modalRombel')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="formRombelMode" value="edit" />
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Tingkat Kelas</label>
+            <select id="formRombelTingkat" class="select-control">
+              <option value="7">Kelas VII (7)</option>
+              <option value="8">Kelas VIII (8)</option>
+              <option value="9">Kelas IX (9)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Nama Rombel (contoh: 7A, 8B)</label>
+            <input type="text" id="formRombelNama" class="input-control" />
+          </div>
+          <div class="form-group full-span">
+            <label>Nama Wali Kelas</label>
+            <input type="text" id="formRombelWali" class="input-control" placeholder="Contoh: Siti Rahmah, S.Pd" />
+          </div>
+          <div class="form-group full-span">
+            <label>NIP Wali Kelas</label>
+            <input type="text" id="formRombelNip" class="input-control" placeholder="Contoh: 19850412 201001 2 015" />
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" onclick="closeModal('modalRombel')">Batal</button>
+        <button type="button" class="btn btn-emerald-solid" onclick="saveRombelForm()">Simpan Rombel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL ALUMNI & NILAI IJAZAH -->
+  <div class="modal-backdrop" id="modalAlumni">
+    <div class="modal-box modal-lg">
+      <div class="modal-header">
+        <h3 id="modalAlumniTitle">Data Alumni &amp; Transkrip Nilai Ijazah</h3>
+        <button type="button" class="modal-close" onclick="closeModal('modalAlumni')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="formAlumniId" />
+        <div class="form-grid-3" style="margin-bottom:14px;">
+          <div class="form-group">
+            <label>Nama Lengkap Alumni *</label>
+            <input type="text" id="formAlumniNama" class="input-control" />
+          </div>
+          <div class="form-group">
+            <label>NISN</label>
+            <input type="text" id="formAlumniNisn" class="input-control" />
+          </div>
+          <div class="form-group">
+            <label>Jenis Kelamin</label>
+            <select id="formAlumniJk" class="select-control">
+              <option value="L">Laki-laki (L)</option>
+              <option value="P">Perempuan (P)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Tahun Lulus</label>
+            <input type="text" id="formAlumniTahun" class="input-control" value="2025" />
+          </div>
+          <div class="form-group">
+            <label>No. Seri Ijazah</label>
+            <input type="text" id="formAlumniIjazah" class="input-control" placeholder="DN-06/D-SMP/..." />
+          </div>
+          <div class="form-group">
+            <label>Melanjutkan Ke</label>
+            <input type="text" id="formAlumniLanjut" class="input-control" placeholder="SMAN 1 Kualasimpang" />
+          </div>
+        </div>
+
+        <div class="form-section-title" style="margin-bottom:10px;">Daftar Nilai Akhir / Ijazah Mata Pelajaran</div>
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th class="text-center" style="width:45px;">No</th>
+                <th>Mata Pelajaran</th>
+                <th class="text-center" style="width:110px;">Nilai Akhir</th>
+              </tr>
+            </thead>
+            <tbody id="alumniGradesBody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-sky" onclick="printModalBox('modalAlumni')">Cetak Transkrip</button>
+        <button type="button" class="btn btn-outline" onclick="closeModal('modalAlumni')">Batal</button>
+        <button type="button" class="btn btn-emerald-solid" onclick="saveAlumniForm()">Simpan Alumni</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL TAMBAH / EDIT GTK -->
+  <div class="modal-backdrop" id="modalGtk">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="modalGtkTitle">Tambah Data GTK</h3>
+        <button type="button" class="modal-close" onclick="closeModal('modalGtk')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="formGtkId" />
+        <div class="form-grid">
+          <div class="form-group full-span">
+            <label>Nama Lengkap &amp; Gelar *</label>
+            <input type="text" id="formGtkNama" class="input-control" />
+          </div>
+          <div class="form-group">
+            <label>NIP / NUPTK</label>
+            <input type="text" id="formGtkNip" class="input-control" />
+          </div>
+          <div class="form-group">
+            <label>Jenis Kelamin</label>
+            <select id="formGtkJk" class="select-control">
+              <option value="L">Laki-laki (L)</option>
+              <option value="P">Perempuan (P)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Jenis PTK</label>
+            <select id="formGtkJenis" class="select-control">
+              <option value="Guru">Guru</option>
+              <option value="Tenaga Kependidikan">Tenaga Kependidikan</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Status Kepegawaian</label>
+            <select id="formGtkStatus" class="select-control">
+              <option value="PNS">PNS</option>
+              <option value="PPPK">PPPK</option>
+              <option value="GTT / Honor">GTT / Honor</option>
+            </select>
+          </div>
+          <div class="form-group full-span">
+            <label>Mata Pelajaran / Tugas Utama</label>
+            <input type="text" id="formGtkMapel" class="input-control" placeholder="Contoh: Matematika / Kepala Tata Usaha" />
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" onclick="closeModal('modalGtk')">Batal</button>
+        <button type="button" class="btn btn-emerald-solid" onclick="saveGtkForm()">Simpan Data GTK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST CONTAINER -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script>
+    const STORAGE_KEY = 'sigap_smpn2_kualasimpang_v2';
+    const ADMIN_SECRET = 'jagadata';
+
+    const DEFAULT_LOGO_SVG = 'data:image/svg+xml;utf8,' + encodeURIComponent(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+        <circle cx="50" cy="50" r="46" fill="#ecfdf5" stroke="#059669" stroke-width="5"/>
+        <polygon points="50,16 82,34 82,66 50,84 18,66 18,34" fill="#e0f2fe" stroke="#0284c7" stroke-width="3"/>
+        <text x="50" y="47" font-family="Arial,sans-serif" font-size="15" font-weight="bold" fill="#065f46" text-anchor="middle">SMPN 2</text>
+        <text x="50" y="64" font-family="Arial,sans-serif" font-size="11" font-weight="bold" fill="#0369a1" text-anchor="middle">KSP</text>
+      </svg>
+    `);
+
+    const MAPEL_IJAZAH = [
+      'Pendidikan Agama dan Budi Pekerti',
+      'Pendidikan Pancasila',
+      'Bahasa Indonesia',
+      'Matematika',
+      'Ilmu Pengetahuan Alam (IPA)',
+      'Ilmu Pengetahuan Sosial (IPS)',
+      'Bahasa Inggris',
+      'Pendidikan Jasmani, Olahraga, dan Kesehatan',
+      'Informatika',
+      'Seni Budaya / Prakarya'
+    ];
+
+    function buildDefaultRombels() {
+      const waliContoh = {
+        '7A': ['Siti Rahmah, S.Pd', '19850412 201001 2 015'],
+        '7B': ['M. Yusuf, S.Pd', '19820918 200903 1 004'],
+        '7C': ['Cut Nurul Aini, S.Pd', '19881102 201402 2 003'],
+        '7D': ['Rizki Pratama, S.Pd', '19910315 201903 1 008'],
+        '7E': ['Nurlaila, S.Ag', '19790621 200701 2 011'],
+        '7F': ['Hendra Saputra, S.Pd', '19870210 201504 1 002'],
+        '8A': ['Dra. Rosmawati', '19690814 199802 2 001'],
+        '8B': ['Zulfikar, S.Pd', '19840525 201101 1 009'],
+        '8C': ['Fitriani, S.Pd.I', '19860719 201402 2 006'],
+        '8D': ['Agus Salim, S.Pd', '19800817 200801 1 007'],
+        '8E': ['Ratna Dewi, S.Si', '19891204 201504 2 005'],
+        '8F': ['Bambang Irawan, S.Pd', '19830130 201001 1 012'],
+        '9A': ['Hj. Faridah Hanum, S.Pd', '19720411 199903 2 004'],
+        '9B': ['Syahrul Ramadhan, S.Pd', '19860514 201101 1 006'],
+        '9C': ['Dewi Sartika, S.Pd', '19880909 201402 2 007'],
+        '9D': ['Irwan Syahputra, S.Pd', '19811123 200903 1 005'],
+        '9E': ['Maulida, S.Pd', '19901012 201903 2 010'],
+        '9F': ['T. Iskandar, S.Pd', '19780305 200604 1 008']
+      };
+      const list = [];
+      ['7', '8', '9'].forEach(t => {
+        ['A', 'B', 'C', 'D', 'E', 'F'].forEach(p => {
+          const nama = `${t}${p}`;
+          const info = waliContoh[nama] || ['', ''];
+          list.push({ tingkat: t, nama, wali: info[0], nip: info[1] });
+        });
+      });
+      return list;
+    }
+
+    function buildDefaultData() {
+      return {
+        settings: {
+          pemkab: 'PEMERINTAH KABUPATEN ACEH TAMIANG',
+          dinas: 'DINAS PENDIDIKAN DAN KEBUDAYAAN',
+          sekolah: 'SMP NEGERI 2 KUALASIMPANG',
+          npsn: '10104269',
+          alamat: 'Jl. Cut Nyak Dhien, Kota Kualasimpang, Kab. Aceh Tamiang — NPSN: 10104269',
+          kepsek: 'Drs. H. Ahmad Fauzi, M.Pd',
+          nipKepsek: '19680514 199412 1 002',
+          tempatTgl: 'Kualasimpang, 11 Desember 2026',
+          logo: DEFAULT_LOGO_SVG
+        },
+        rombel: buildDefaultRombels(),
+        siswa: [
+          { id: 'S001', tp: '2025/2026', nisn: '0123456701', nipd: '25001', nama: 'Ahmad Zaki Al-Farizi', jk: 'L', kelas: '7A', agama: 'Islam', tempatLahir: 'Kualasimpang', tglLahir: '2013-04-12', ayah: 'Ridwan', ibu: 'Nurhayati', alamat: 'Jl. Perdamaian Kota Kualasimpang', status: 'Aktif' },
+          { id: 'S002', tp: '2025/2026', nisn: '0123456702', nipd: '25002', nama: 'Cut Putri Nabila', jk: 'P', kelas: '7A', agama: 'Islam', tempatLahir: 'Langsa', tglLahir: '2013-07-21', ayah: 'T. Mustafa', ibu: 'Cut Marlina', alamat: 'Sriwijaya Kualasimpang', status: 'Aktif' },
+          { id: 'S003', tp: '2025/2026', nisn: '0123456703', nipd: '25003', nama: 'Muhammad Rizky Pratama', jk: 'L', kelas: '7B', agama: 'Islam', tempatLahir: 'Kualasimpang', tglLahir: '2013-02-15', ayah: 'Supriadi', ibu: 'Suryani', alamat: 'Bukit Tempurung', status: 'Aktif' },
+          { id: 'S004', tp: '2025/2026', nisn: '0123456704', nipd: '25004', nama: 'Aisyah Humaira', jk: 'P', kelas: '7B', agama: 'Islam', tempatLahir: 'Medan', tglLahir: '2013-09-03', ayah: 'Faisal', ibu: 'Rahmawati', alamat: 'Kota Lintang', status: 'Aktif' },
+          { id: 'S005', tp: '2025/2026', nisn: '0123456705', nipd: '25005', nama: 'Kevin Jonathan Situmorang', jk: 'L', kelas: '7C', agama: 'Kristen', tempatLahir: 'Kualasimpang', tglLahir: '2013-05-19', ayah: 'Hotman Situmorang', ibu: 'Rospita', alamat: 'Jl. Iskandar Muda', status: 'Aktif' },
+          { id: 'S006', tp: '2025/2026', nisn: '0123456706', nipd: '25006', nama: 'Nadia Safira', jk: 'P', kelas: '7D', agama: 'Islam', tempatLahir: 'Kualasimpang', tglLahir: '2013-11-10', ayah: 'Zulkifli', ibu: 'Hasnah', alamat: 'Kampung Dalam', status: 'Aktif' },
+          { id: 'S007', tp: '2025/2026', nisn: '0113456707', nipd: '24011', nama: 'Farhan Maulana', jk: 'L', kelas: '8A', agama: 'Islam', tempatLahir: 'Kualasimpang', tglLahir: '2012-03-22', ayah: 'Bakhtiar', ibu: 'Salmah', alamat: 'Kota Kualasimpang', status: 'Aktif' },
+          { id: 'S008', tp: '2025/2026', nisn: '0113456708', nipd: '24012', nama: 'Siti Zahra Khairunnisa', jk: 'P', kelas: '8A', agama: 'Islam', tempatLahir: 'Banda Aceh', tglLahir: '2012-06-14', ayah: 'Bustamam', ibu: 'Yuliana', alamat: 'Perdamaian', status: 'Aktif' },
+          { id: 'S009', tp: '2025/2026', nisn: '0113456709', nipd: '24013', nama: 'Dimas Aditya Nugraha', jk: 'L', kelas: '8B', agama: 'Islam', tempatLahir: 'Kualasimpang', tglLahir: '2012-08-29', ayah: 'Slamet', ibu: 'Kartini', alamat: 'Sriwijaya', status: 'Aktif' },
+          { id: 'S010', tp: '2025/2026', nisn: '0113456710', nipd: '24014', nama: 'Intan Permata Sari', jk: 'P', kelas: '8C', agama: 'Islam', tempatLahir: 'Kualasimpang', tglLahir: '2012-01-17', ayah: 'Arman', ibu: 'Murni', alamat: 'Bukit Tempurung', status: 'Aktif' },
+          { id: 'S011', tp: '2025/2026', nisn: '0103456711', nipd: '23021', nama: 'Rafi Akbar', jk: 'L', kelas: '9A', agama: 'Islam', tempatLahir: 'Kualasimpang', tglLahir: '2011-05-08', ayah: 'Harun', ibu: 'Fatimah', alamat: 'Kota Lintang', status: 'Aktif' },
+          { id: 'S012', tp: '2025/2026', nisn: '0103456712', nipd: '23022', nama: 'Putri Balqis', jk: 'P', kelas: '9A', agama: 'Islam', tempatLahir: 'Kualasimpang', tglLahir: '2011-10-02', ayah: 'Mahmud', ibu: 'Zainab', alamat: 'Kampung Dalam', status: 'Aktif' },
+          { id: 'S013', tp: '2025/2026', nisn: '0103456713', nipd: '23023', nama: 'Bagas Kara', jk: 'L', kelas: '9B', agama: 'Islam', tempatLahir: 'Medan', tglLahir: '2011-12-19', ayah: 'Hendri', ibu: 'Lina', alamat: 'Perdamaian', status: 'Aktif' },
+          { id: 'S014', tp: '2025/2026', nisn: '0103456714', nipd: '23024', nama: 'Shinta Bella', jk: 'P', kelas: '9C', agama: 'Islam', tempatLahir: 'Kualasimpang', tglLahir: '2011-04-27', ayah: 'Rusli', ibu: 'Aminah', alamat: 'Sriwijaya', status: 'Aktif' },
+          { id: 'S015', tp: '2025/2026', nisn: '0123456799', nipd: '25099', nama: 'Fajar Sidik', jk: 'L', kelas: '', agama: 'Islam', tempatLahir: 'Langsa', tglLahir: '2013-06-06', ayah: 'Darmawan', ibu: 'Fitri', alamat: 'Kualasimpang', status: 'Aktif' },
+          { id: 'S016', tp: '2025/2026', nisn: '0123456800', nipd: '25100', nama: 'Tiara Andini', jk: 'P', kelas: '', agama: 'Islam', tempatLahir: 'Kualasimpang', tglLahir: '2013-08-15', ayah: 'Samsul', ibu: 'Nita', alamat: 'Bukit Tempurung', status: 'Aktif' }
+        ],
+        mutasi: [
+          {
+            id: 'MUT001',
+            tanggal: '2026-07-20',
+            nisn: '0123456799',
+            nama: 'Fajar Sidik',
+            jk: 'L',
+            jenis: 'Mutasi Masuk',
+            perubahan: 'Pindahan dari SMPN 1 Langsa → Belum Ada Kelas',
+            keterangan: 'No. Surat: 421.3/088/SMP1/2026'
+          },
+          {
+            id: 'MUT002',
+            tanggal: '2026-08-04',
+            nisn: '0113456709',
+            nama: 'Dimas Aditya Nugraha',
+            jk: 'L',
+            jenis: 'Pindah Rombel',
+            perubahan: 'Kelas 8A → Kelas 8B',
+            keterangan: 'Penyesuaian pemerataan rombel'
+          }
+        ],
+        alumni: [
+          {
+            id: 'AL001',
+            nisn: '0098877601',
+            nama: 'M. Rayhan Al-Ghifari',
+            jk: 'L',
+            tahunLulus: '2025',
+            noIjazah: 'DN-06/D-SMP/2025/001421',
+            lanjut: 'SMAN 1 Kualasimpang',
+            nilai: {
+              'Pendidikan Agama dan Budi Pekerti': 90,
+              'Pendidikan Pancasila': 88,
+              'Bahasa Indonesia': 87,
+              'Matematika': 86,
+              'Ilmu Pengetahuan Alam (IPA)': 88,
+              'Ilmu Pengetahuan Sosial (IPS)': 89,
+              'Bahasa Inggris': 85,
+              'Pendidikan Jasmani, Olahraga, dan Kesehatan': 91,
+              'Informatika': 90,
+              'Seni Budaya / Prakarya': 88
+            }
+          }
+        ],
+        gtk: [
+          { id: 'G001', nama: 'Drs. H. Ahmad Fauzi, M.Pd', nip: '19680514 199412 1 002', jk: 'L', jenis: 'Guru', status: 'PNS', mapel: 'Kepala Sekolah / IPA' },
+          { id: 'G002', nama: 'Siti Rahmah, S.Pd', nip: '19850412 201001 2 015', jk: 'P', jenis: 'Guru', status: 'PNS', mapel: 'Matematika' },
+          { id: 'G003', nama: 'M. Yusuf, S.Pd', nip: '19820918 200903 1 004', jk: 'L', jenis: 'Guru', status: 'PNS', mapel: 'Bahasa Indonesia' },
+          { id: 'G004', nama: 'Cut Nurul Aini, S.Pd', nip: '19881102 201402 2 003', jk: 'P', jenis: 'Guru', status: 'PPPK', mapel: 'Bahasa Inggris' },
+          { id: 'G005', nama: 'Zulham Efendi, S.E', nip: '19810715 200901 1 005', jk: 'L', jenis: 'Tenaga Kependidikan', status: 'PNS', mapel: 'Kepala Tenaga Administrasi Sekolah' }
+        ]
+      };
+    }
+
+    let appState = loadAppState();
+    let currentTP = '2025/2026';
+    let isAdminUnlocked = false;
+    let selectedSiswaEditKelas = new Set();
+
+    function loadAppState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.siswa)) {
+            if (!Array.isArray(parsed.mutasi)) parsed.mutasi = [];
+            return parsed;
+          }
+        }
+      } catch (e) {}
+      const def = buildDefaultData();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(def));
+      return def;
+    }
+
+    function saveToLocalStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        const statusEl = document.getElementById('autosaveStatus');
+        if (statusEl) {
+          const now = new Date();
+          const jam = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+          statusEl.textContent = `Tersimpan Otomatis (${jam})`;
+        }
+      } catch (e) {
+        showToast('Gagal menyimpan ke penyimpanan browser.', 'error');
+      }
+    }
+
+    function showToast(msg, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      el.className = `toast ${type}`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 250);
+      }, 3000);
+    }
+
+    // =========================================================================
+    // NAVIGATION & TOPBAR
+    // =========================================================================
+    const VIEW_META = {
+      'view-rekap': ['Rekapitulasi Peserta Didik', 'Matriks jumlah siswa aktif per rombongan belajar dan jenis kelamin'],
+      'view-siswa': ['Data Siswa Aktif', 'Daftar biodata peserta didik aktif (tombol edit aktif saat kunci terbuka)'],
+      'view-rombel': ['Wali Kelas & Rombel', 'Pengaturan rombongan belajar dan guru wali kelas'],
+      'view-edit-kelas': ['Edit Kelas Siswa', 'Penempatan kelas satuan maupun mutasi rombel massal'],
+      'view-mutasi': ['Riwayat Mutasi Siswa', 'Catatan perpindahan kelas, mutasi masuk, dan mutasi keluar peserta didik'],
+      'view-alumni': ['Data Alumni & Nilai', 'Arsip lulusan dan cetak transkrip nilai ijazah'],
+      'view-gtk': ['Data GTK', 'Direktori Guru dan Tenaga Kependidikan'],
+      'view-settings': ['Pengaturan & Cadangan', 'Identitas sekolah, kop surat, dan backup database'],
+      'view-dapodik': ['Upload Data Dapodik', 'Import data peserta didik dari file Excel Dapodik'],
+      'view-kenaikan': ['Naik Kelas & Tinggal Kelas', 'Proses kenaikan tingkat dan kelulusan akhir tahun pelajaran']
+    };
+
+    function switchView(viewId) {
+      document.querySelectorAll('.view-section').forEach(sec => sec.classList.remove('active'));
+      document.querySelectorAll('.nav-item').forEach(btn => btn.classList.remove('active'));
+
+      const targetSec = document.getElementById(viewId);
+      const targetBtn = document.querySelector(`.nav-item[data-view="${viewId}"]`);
+      if (targetSec) targetSec.classList.add('active');
+      if (targetBtn) targetBtn.classList.add('active');
+
+      const meta = VIEW_META[viewId] || ['SIGAP', 'Sistem Informasi Sekolah'];
+      document.getElementById('topbarTitle').textContent = meta[0];
+      document.getElementById('topbarSubtitle').textContent = meta[1];
+
+      document.getElementById('sidebar').classList.remove('open');
+
+      if (viewId === 'view-rekap') renderRekapMatrix();
+      else if (viewId === 'view-siswa') renderSiswaTable();
+      else if (viewId === 'view-rombel') renderRombelTable();
+      else if (viewId === 'view-edit-kelas') initEditKelasView();
+      else if (viewId === 'view-mutasi') renderMutasiTable();
+      else if (viewId === 'view-alumni') renderAlumniTable();
+      else if (viewId === 'view-gtk') renderGtkTable();
+      else if (viewId === 'view-settings') loadSettingsForm();
+      else if (viewId === 'view-kenaikan') renderKenaikanPreview();
+    }
+
+    function toggleMobileSidebar() {
+      document.getElementById('sidebar').classList.toggle('open');
+    }
+
+    function handleTpChange() {
+      currentTP = document.getElementById('globalTpSelect').value;
+      selectedSiswaEditKelas.clear();
+      refreshAllViews();
+      showToast(`Tahun Pelajaran aktif: ${currentTP}`, 'success');
+    }
+
+    function refreshAllViews() {
+      applyBrandingAndKop();
+      updateAdminVisibilityState();
+      populateAllKelasDropdowns();
+      renderRekapMatrix();
+      renderSiswaTable();
+      renderRombelTable();
+      renderEditKelasTable();
+      renderMutasiTable();
+      renderAlumniTable();
+      renderGtkTable();
+    }
+
+    function applyBrandingAndKop() {
+      const s = appState.settings;
+      const logoSrc = s.logo || DEFAULT_LOGO_SVG;
+      document.getElementById('sidebarLogoImg').src = logoSrc;
+      document.getElementById('kopLogoImg').src = logoSrc;
+      document.getElementById('sidebarSchoolName').textContent = s.sekolah;
+      document.getElementById('kopPemkab').textContent = s.pemkab;
+      document.getElementById('kopDinas').textContent = s.dinas;
+      document.getElementById('kopSekolah').textContent = s.sekolah;
+      document.getElementById('kopAlamat').textContent = s.alamat;
+
+      document.getElementById('sigTempatTanggal').textContent = s.tempatTgl;
+      document.getElementById('sigNamaKepsek').textContent = s.kepsek;
+      document.getElementById('sigNipKepsek').textContent = s.nipKepsek;
+
+      document.getElementById('sigTempatTanggalMut').textContent = s.tempatTgl;
+      document.getElementById('sigNamaKepsekMut').textContent = s.kepsek;
+      document.getElementById('sigNipKepsekMut').textContent = s.nipKepsek;
+    }
+
+    // =========================================================================
+    // ADMIN LOCK / UNLOCK ('jagadata') & PROTEKSI EDIT DATA SISWA
+    // =========================================================================
+    function updateAdminVisibilityState() {
+      // Menu khusus admin di sidebar
+      document.getElementById('adminHiddenSection').style.display = isAdminUnlocked ? 'block' : 'none';
+
+      // Tombol Tambah Siswa & info mode baca di Data Siswa Aktif
+      const btnTambahSiswa = document.getElementById('btnTambahSiswaAdmin');
+      const siswaLockNotice = document.getElementById('siswaLockedNotice');
+      if (btnTambahSiswa) btnTambahSiswa.style.display = isAdminUnlocked ? 'inline-flex' : 'none';
+      if (siswaLockNotice) siswaLockNotice.style.display = isAdminUnlocked ? 'none' : 'inline-flex';
+
+      // Kontrol Edit Kelas Siswa (Pindah Massal & Master Checkbox)
+      const ekMassalPanel = document.getElementById('ekMassalPanel');
+      const ekLockedNotice = document.getElementById('ekLockedNotice');
+      const ekCheckAll = document.getElementById('ekCheckAll');
+      if (ekMassalPanel) ekMassalPanel.style.display = isAdminUnlocked ? 'flex' : 'none';
+      if (ekLockedNotice) ekLockedNotice.style.display = isAdminUnlocked ? 'none' : 'inline-flex';
+      if (ekCheckAll) {
+        ekCheckAll.disabled = !isAdminUnlocked;
+        if (!isAdminUnlocked) ekCheckAll.checked = false;
+      }
+
+      // Tombol Catat Mutasi di Riwayat Mutasi Siswa
+      const btnCatatMutasi = document.getElementById('btnCatatMutasiAdmin');
+      if (btnCatatMutasi) btnCatatMutasi.style.display = isAdminUnlocked ? 'inline-flex' : 'none';
+    }
+
+    function openUnlockModal() {
+      const title = document.getElementById('modalUnlockTitle');
+      const desc = document.getElementById('modalUnlockDesc');
+      const inpGroup = document.getElementById('unlockInputGroup');
+      const btnUnlock = document.getElementById('btnSubmitUnlock');
+      const btnLock = document.getElementById('btnLockAgain');
+
+      if (isAdminUnlocked) {
+        title.textContent = 'Status Akses Admin Terbuka';
+        desc.textContent = 'Fitur Edit Data Siswa, Edit Kelas Siswa, dan Menu Khusus Admin saat ini terbuka. Klik "Kunci Kembali" untuk mengamankan data.';
+        inpGroup.style.display = 'none';
+        btnUnlock.style.display = 'none';
+        btnLock.style.display = 'inline-flex';
+      } else {
+        title.textContent = 'Buka Kunci Edit Data Siswa & Menu Admin';
+        desc.innerHTML = 'Masukkan kode sandi admin untuk membuka tombol <strong>Edit/Tambah/Hapus Data Siswa</strong>, <strong>Ubah Kelas</strong>, dan menu khusus admin.';
+        inpGroup.style.display = 'flex';
+        btnUnlock.style.display = 'inline-flex';
+        btnLock.style.display = 'none';
+        document.getElementById('adminPasswordInput').value = '';
+      }
+      openModal('modalUnlock');
+      if (!isAdminUnlocked) {
+        setTimeout(() => document.getElementById('adminPasswordInput').focus(), 100);
+      }
+    }
+
+    function submitAdminUnlock() {
+      const pwd = document.getElementById('adminPasswordInput').value.trim();
+      if (pwd === ADMIN_SECRET) {
+        isAdminUnlocked = true;
+        const pill = document.getElementById('lockPillBtn');
+        pill.className = 'lock-status-pill unlocked';
+        document.getElementById('lockPillText').textContent = 'Terbuka (Admin)';
+        document.getElementById('lockIconSvg').innerHTML = '<rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/>';
+        closeModal('modalUnlock');
+        refreshAllViews();
+        showToast('Mode Kunci Terbuka! Fitur Edit Data Siswa & Menu Admin aktif.', 'success');
+      } else {
+        showToast('Kode sandi salah!', 'error');
+      }
+    }
+
+    function lockAdminNow() {
+      isAdminUnlocked = false;
+      selectedSiswaEditKelas.clear();
+      const pill = document.getElementById('lockPillBtn');
+      pill.className = 'lock-status-pill locked';
+      document.getElementById('lockPillText').textContent = 'Terkunci';
+      document.getElementById('lockIconSvg').innerHTML = '<rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>';
+      closeModal('modalUnlock');
+      const activeSection = document.querySelector('.view-section.active');
+      if (activeSection && (activeSection.id === 'view-dapodik' || activeSection.id === 'view-kenaikan')) {
+        switchView('view-rekap');
+      } else {
+        refreshAllViews();
+      }
+      showToast('Akses edit data siswa & menu admin telah dikunci kembali.', 'warning');
+    }
+
+    // =========================================================================
+    // HELPERS SISWA & ROMBEL
+    // =========================================================================
+    function getSiswaAktifTP(tp = currentTP) {
+      return appState.siswa.filter(s => s.tp === tp && (!s.status || s.status === 'Aktif'));
+    }
+
+    function getSortedRombels() {
+      return [...appState.rombel].sort((a, b) => a.nama.localeCompare(b.nama, undefined, { numeric: true }));
+    }
+
+    function populateAllKelasDropdowns() {
+      const rombels = getSortedRombels();
+      const opts = rombels.map(r => `<option value="${r.nama}">Kelas ${r.nama}</option>`).join('');
+
+      const sfk = document.getElementById('siswaFilterKelas');
+      if (sfk) {
+        const prev = sfk.value || 'ALL';
+        sfk.innerHTML = `<option value="ALL">Semua Kelas</option><option value="NONE">Belum Ada Kelas</option>${opts}`;
+        sfk.value = prev;
+      }
+
+      const fsk = document.getElementById('formSiswaKelas');
+      if (fsk) {
+        fsk.innerHTML = `<option value="">-- Belum Ada Kelas --</option>${opts}`;
+      }
+
+      const fmkb = document.getElementById('formMutKelasBaru');
+      if (fmkb) {
+        fmkb.innerHTML = `<option value="">-- Belum Ada Kelas --</option>${opts}`;
+      }
+
+      const ekFilter = document.getElementById('ekFilterKelas');
+      if (ekFilter) {
+        const prevEk = ekFilter.value || 'ALL';
+        ekFilter.innerHTML = `<option value="ALL">Semua Kelas</option><option value="NONE">Belum Ada Kelas</option>${opts}`;
+        ekFilter.value = prevEk;
+      }
+
+      const ekMassal = document.getElementById('ekTargetKelasMassal');
+      if (ekMassal) {
+        ekMassal.innerHTML = `<option value="">-- Pilih Kelas Tujuan --</option>${opts}`;
+      }
+    }
+
+    function catatLogMutasi({ tanggal, nisn, nama, jk, jenis, perubahan, keterangan }) {
+      const tgl = tanggal || new Date().toISOString().slice(0, 10);
+      appState.mutasi.unshift({
+        id: 'MUT' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+        tanggal: tgl,
+        nisn: nisn || '-',
+        nama: nama || '-',
+        jk: jk || '-',
+        jenis,
+        perubahan,
+        keterangan: keterangan || '-'
+      });
+    }
+
+    // =========================================================================
+    // VIEW 1: REKAPITULASI SISWA (MATRIKS)
+    // =========================================================================
+    function renderRekapMatrix() {
+      const siswaAktif = getSiswaAktifTP();
+      const total = siswaAktif.length;
+      const totalL = siswaAktif.filter(s => s.jk === 'L').length;
+      const totalP = siswaAktif.filter(s => s.jk === 'P').length;
+      const belumKelas = siswaAktif.filter(s => !s.kelas || s.kelas.trim() === '').length;
+
+      document.getElementById('kpiTotalSiswa').textContent = total;
+      document.getElementById('kpiSubTotal').textContent = `TP ${currentTP}`;
+      document.getElementById('kpiTotalL').textContent = totalL;
+      document.getElementById('kpiPersenL').textContent = total ? `${((totalL / total) * 100).toFixed(1)}% dari total aktif` : '0%';
+      document.getElementById('kpiTotalP').textContent = totalP;
+      document.getElementById('kpiPersenP').textContent = total ? `${((totalP / total) * 100).toFixed(1)}% dari total aktif` : '0%';
+      document.getElementById('kpiTotalRombel').textContent = appState.rombel.length;
+      document.getElementById('kpiBelumKelasNote').textContent = `${belumKelas} siswa belum masuk kelas`;
+      document.getElementById('rekapTitleTp').textContent = currentTP;
+
+      const rombels = getSortedRombels();
+      const r7 = rombels.filter(r => r.tingkat === '7');
+      const r8 = rombels.filter(r => r.tingkat === '8');
+      const r9 = rombels.filter(r => r.tingkat === '9');
+
+      const countCell = (kelas, jk) => siswaAktif.filter(s => s.kelas === kelas && s.jk === jk).length;
+      const countTingkat = (tingkat, jk) => {
+        const setKelas = new Set(rombels.filter(r => r.tingkat === tingkat).map(r => r.nama));
+        return siswaAktif.filter(s => setKelas.has(s.kelas) && (!jk || s.jk === jk)).length;
+      };
+
+      let html = `
+        <thead>
+          <tr>
+            <th rowspan="2" class="row-label">Uraian / Jenis Kelamin</th>
+            ${r7.length ? `<th colspan="${r7.length}" class="th-kls-7">KELAS VII (${r7.length} Rombel)</th>` : ''}
+            ${r8.length ? `<th colspan="${r8.length}" class="th-kls-8">KELAS VIII (${r8.length} Rombel)</th>` : ''}
+            ${r9.length ? `<th colspan="${r9.length}" class="th-kls-9">KELAS IX (${r9.length} Rombel)</th>` : ''}
+            <th rowspan="2" class="th-total">TOTAL</th>
+          </tr>
+          <tr>
+            ${r7.map(r => `<th class="sub-kls-7">${r.nama}</th>`).join('')}
+            ${r8.map(r => `<th class="sub-kls-8">${r.nama}</th>`).join('')}
+            ${r9.map(r => `<th class="sub-kls-9">${r.nama}</th>`).join('')}
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="row-label">Laki-Laki (L)</td>
+            ${r7.map(r => `<td>${countCell(r.nama, 'L')}</td>`).join('')}
+            ${r8.map(r => `<td>${countCell(r.nama, 'L')}</td>`).join('')}
+            ${r9.map(r => `<td>${countCell(r.nama, 'L')}</td>`).join('')}
+            <td class="td-total-col">${countTingkat('7','L') + countTingkat('8','L') + countTingkat('9','L')}</td>
+          </tr>
+          <tr>
+            <td class="row-label">Perempuan (P)</td>
+            ${r7.map(r => `<td>${countCell(r.nama, 'P')}</td>`).join('')}
+            ${r8.map(r => `<td>${countCell(r.nama, 'P')}</td>`).join('')}
+            ${r9.map(r => `<td>${countCell(r.nama, 'P')}</td>`).join('')}
+            <td class="td-total-col">${countTingkat('7','P') + countTingkat('8','P') + countTingkat('9','P')}</td>
+          </tr>
+          <tr class="row-jml-kelas">
+            <td class="row-label">Jumlah Per Rombel</td>
+            ${r7.map(r => `<td>${countCell(r.nama, 'L') + countCell(r.nama, 'P')}</td>`).join('')}
+            ${r8.map(r => `<td>${countCell(r.nama, 'L') + countCell(r.nama, 'P')}</td>`).join('')}
+            ${r9.map(r => `<td>${countCell(r.nama, 'L') + countCell(r.nama, 'P')}</td>`).join('')}
+            <td class="td-total-col">${countTingkat('7') + countTingkat('8') + countTingkat('9')}</td>
+          </tr>
+          <tr class="row-jml-level">
+            <td class="row-label">Rekap Per Tingkat</td>
+            ${r7.length ? `<td colspan="${r7.length}" class="level-cell-7">Kelas VII: L = ${countTingkat('7','L')} | P = ${countTingkat('7','P')} | Total = ${countTingkat('7')}</td>` : ''}
+            ${r8.length ? `<td colspan="${r8.length}" class="level-cell-8">Kelas VIII: L = ${countTingkat('8','L')} | P = ${countTingkat('8','P')} | Total = ${countTingkat('8')}</td>` : ''}
+            ${r9.length ? `<td colspan="${r9.length}" class="level-cell-9">Kelas IX: L = ${countTingkat('9','L')} | P = ${countTingkat('9','P')} | Total = ${countTingkat('9')}</td>` : ''}
+            <td class="td-total-col">${countTingkat('7') + countTingkat('8') + countTingkat('9')}</td>
+          </tr>
+          <tr class="row-grand-total">
+            <td class="row-label">TOTAL KESELURUHAN</td>
+            <td colspan="${r7.length + r8.length + r9.length}" class="text-center">
+              Terdaftar di Rombel: ${countTingkat('7') + countTingkat('8') + countTingkat('9')} Siswa &nbsp;|&nbsp; Belum Masuk Rombel: ${belumKelas} Siswa
+            </td>
+            <td>${total}</td>
+          </tr>
+        </tbody>
+      `;
+      document.getElementById('matrixRekapTable').innerHTML = html;
+    }
+
+    function exportRekapExcel() {
+      if (typeof XLSX === 'undefined') {
+        showToast('Library Excel belum siap.', 'error');
+        return;
+      }
+      const table = document.getElementById('matrixRekapTable');
+      const wb = XLSX.utils.table_to_book(table, { sheet: 'Rekap Siswa' });
+      XLSX.writeFile(wb, `Rekap_Siswa_SMPN2_Kualasimpang_${currentTP.replace('/', '-')}.xlsx`);
+    }
+
+    // =========================================================================
+    // VIEW 2: DATA SISWA AKTIF (EDIT/TAMBAH/HAPUS HANYA SAAT KUNCI TERBUKA)
+    // =========================================================================
+    function renderSiswaTable() {
+      document.getElementById('siswaTitleTp').textContent = currentTP;
+      const siswaAktif = getSiswaAktifTP();
+      const kw = (document.getElementById('siswaSearchInput')?.value || '').toLowerCase().trim();
+      const fKelas = document.getElementById('siswaFilterKelas')?.value || 'ALL';
+      const fJk = document.getElementById('siswaFilterJK')?.value || 'ALL';
+
+      const filtered = siswaAktif.filter(s => {
+        const kls = (s.kelas || '').trim();
+        const matchKw = !kw ||
+          (s.nama || '').toLowerCase().includes(kw) ||
+          (s.nisn || '').toLowerCase().includes(kw) ||
+          (s.nipd || '').toLowerCase().includes(kw) ||
+          (s.ayah || '').toLowerCase().includes(kw) ||
+          (s.ibu || '').toLowerCase().includes(kw);
+        const matchKls = fKelas === 'ALL' || (fKelas === 'NONE' && kls === '') || kls === fKelas;
+        const matchJk = fJk === 'ALL' || s.jk === fJk;
+        return matchKw && matchKls && matchJk;
+      });
+
+      document.getElementById('siswaCountBadge').textContent = filtered.length;
+      const tbody = document.getElementById('siswaTableBody');
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" class="text-center" style="padding:24px; color:var(--text-muted);">Tidak ada data siswa yang ditemukan.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map((s, idx) => {
+        const kls = (s.kelas || '').trim();
+        let badgeCls = 'badge-rose';
+        if (kls.startsWith('7')) badgeCls = 'badge-sky';
+        else if (kls.startsWith('8')) badgeCls = 'badge-emerald';
+        else if (kls.startsWith('9')) badgeCls = 'badge-amber';
+
+        // Tombol Edit dan Hapus HANYA dirender jika isAdminUnlocked === true
+        const adminActionBtns = isAdminUnlocked ? `
+          <button type="button" class="btn btn-sky btn-xs" onclick="openSiswaModal('${s.id}')">Edit</button>
+          <button type="button" class="btn btn-rose btn-xs" onclick="deleteSiswa('${s.id}')">Hapus</button>
+        ` : '';
+
+        return `
+          <tr>
+            <td class="text-center">${idx + 1}</td>
+            <td class="nowrap">
+              <div class="font-bold">${s.nisn || '-'}</div>
+              <div style="font-size:11px; color:var(--text-muted);">NIPD: ${s.nipd || '-'}</div>
+            </td>
+            <td class="font-bold">${s.nama}</td>
+            <td class="text-center"><span class="badge ${s.jk === 'P' ? 'badge-rose' : 'badge-sky'}">${s.jk}</span></td>
+            <td class="text-center"><span class="badge ${badgeCls}">${kls ? 'Kelas ' + kls : 'Belum Ada'}</span></td>
+            <td>${s.tempatLahir || '-'}, ${s.tglLahir || '-'}</td>
+            <td>${s.ayah || '-'} / ${s.ibu || '-'}</td>
+            <td class="text-center nowrap">
+              <button type="button" class="btn btn-outline btn-xs" onclick="viewDetailSiswa('${s.id}')">Detail</button>
+              ${adminActionBtns}
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function openSiswaModal(id = null) {
+      if (!isAdminUnlocked) {
+        showToast('Akses ditolak! Buka kunci admin terlebih dahulu untuk mengedit data siswa.', 'warning');
+        return;
+      }
+      populateAllKelasDropdowns();
+      document.getElementById('formSiswaId').value = id || '';
+      document.getElementById('modalSiswaTitle').textContent = id ? 'Edit Data Peserta Didik' : 'Tambah Peserta Didik Baru';
+
+      if (id) {
+        const s = appState.siswa.find(item => item.id === id);
+        if (!s) return;
+        document.getElementById('formSiswaNama').value = s.nama || '';
+        document.getElementById('formSiswaKelas').value = s.kelas || '';
+        document.getElementById('formSiswaNisn').value = s.nisn || '';
+        document.getElementById('formSiswaNipd').value = s.nipd || '';
+        document.getElementById('formSiswaJk').value = s.jk || 'L';
+        document.getElementById('formSiswaAgama').value = s.agama || 'Islam';
+        document.getElementById('formSiswaTempatLahir').value = s.tempatLahir || '';
+        document.getElementById('formSiswaTglLahir').value = s.tglLahir || '';
+        document.getElementById('formSiswaAyah').value = s.ayah || '';
+        document.getElementById('formSiswaIbu').value = s.ibu || '';
+        document.getElementById('formSiswaAlamat').value = s.alamat || '';
+      } else {
+        document.getElementById('formSiswaNama').value = '';
+        document.getElementById('formSiswaKelas').value = '';
+        document.getElementById('formSiswaNisn').value = '';
+        document.getElementById('formSiswaNipd').value = '';
+        document.getElementById('formSiswaJk').value = 'L';
+        document.getElementById('formSiswaAgama').value = 'Islam';
+        document.getElementById('formSiswaTempatLahir').value = '';
+        document.getElementById('formSiswaTglLahir').value = '';
+        document.getElementById('formSiswaAyah').value = '';
+        document.getElementById('formSiswaIbu').value = '';
+        document.getElementById('formSiswaAlamat').value = '';
+      }
+      openModal('modalSiswa');
+    }
+
+    function saveSiswaForm() {
+      if (!isAdminUnlocked) {
+        showToast('Akses ditolak! Buka kunci admin terlebih dahulu.', 'warning');
+        return;
+      }
+      const nama = document.getElementById('formSiswaNama').value.trim();
+      if (!nama) {
+        showToast('Nama lengkap siswa wajib diisi!', 'error');
+        return;
+      }
+      const id = document.getElementById('formSiswaId').value;
+      const kelasBaru = document.getElementById('formSiswaKelas').value;
+      const payload = {
+        tp: currentTP,
+        nama,
+        kelas: kelasBaru,
+        nisn: document.getElementById('formSiswaNisn').value.trim(),
+        nipd: document.getElementById('formSiswaNipd').value.trim(),
+        jk: document.getElementById('formSiswaJk').value,
+        agama: document.getElementById('formSiswaAgama').value,
+        tempatLahir: document.getElementById('formSiswaTempatLahir').value.trim(),
+        tglLahir: document.getElementById('formSiswaTglLahir').value,
+        ayah: document.getElementById('formSiswaAyah').value.trim(),
+        ibu: document.getElementById('formSiswaIbu').value.trim(),
+        alamat: document.getElementById('formSiswaAlamat').value.trim(),
+        status: 'Aktif'
+      };
+
+      if (id) {
+        const idx = appState.siswa.findIndex(s => s.id === id);
+        if (idx !== -1) {
+          const kelasLama = appState.siswa[idx].kelas || '';
+          appState.siswa[idx] = { ...appState.siswa[idx], ...payload };
+          if (kelasLama !== kelasBaru) {
+            catatLogMutasi({
+              nisn: payload.nisn,
+              nama: payload.nama,
+              jk: payload.jk,
+              jenis: 'Pindah Rombel',
+              perubahan: `${kelasLama ? 'Kelas ' + kelasLama : 'Belum Ada Kelas'} → ${kelasBaru ? 'Kelas ' + kelasBaru : 'Belum Ada Kelas'}`,
+              keterangan: 'Perubahan melalui edit biodata siswa'
+            });
+          }
+        }
+        showToast('Data siswa berhasil diperbarui.', 'success');
+      } else {
+        payload.id = 'S' + Date.now();
+        appState.siswa.push(payload);
+        showToast('Siswa baru berhasil ditambahkan.', 'success');
+      }
+
+      saveToLocalStorage();
+      closeModal('modalSiswa');
+      refreshAllViews();
+    }
+
+    function deleteSiswa(id) {
+      if (!isAdminUnlocked) {
+        showToast('Akses ditolak! Buka kunci admin terlebih dahulu.', 'warning');
+        return;
+      }
+      if (!confirm('Hapus data peserta didik ini?')) return;
+      appState.siswa = appState.siswa.filter(s => s.id !== id);
+      selectedSiswaEditKelas.delete(id);
+      saveToLocalStorage();
+      refreshAllViews();
+      showToast('Data siswa dihapus.', 'warning');
+    }
+
+    function viewDetailSiswa(id) {
+      const s = appState.siswa.find(item => item.id === id);
+      if (!s) return;
+      document.getElementById('detailSiswaBody').innerHTML = `
+        <div class="detail-grid">
+          <div class="detail-item"><div class="dt-label">Nama Lengkap</div><div class="dt-val">${s.nama}</div></div>
+          <div class="detail-item"><div class="dt-label">Kelas / Rombel</div><div class="dt-val">${s.kelas ? 'Kelas ' + s.kelas : 'Belum Ditempatkan'}</div></div>
+          <div class="detail-item"><div class="dt-label">NISN</div><div class="dt-val">${s.nisn || '-'}</div></div>
+          <div class="detail-item"><div class="dt-label">NIPD</div><div class="dt-val">${s.nipd || '-'}</div></div>
+          <div class="detail-item"><div class="dt-label">Jenis Kelamin</div><div class="dt-val">${s.jk === 'L' ? 'Laki-laki' : 'Perempuan'}</div></div>
+          <div class="detail-item"><div class="dt-label">Agama</div><div class="dt-val">${s.agama || '-'}</div></div>
+          <div class="detail-item"><div class="dt-label">Tempat, Tanggal Lahir</div><div class="dt-val">${s.tempatLahir || '-'}, ${s.tglLahir || '-'}</div></div>
+          <div class="detail-item"><div class="dt-label">Tahun Pelajaran</div><div class="dt-val">${s.tp}</div></div>
+          <div class="detail-item"><div class="dt-label">Nama Ayah</div><div class="dt-val">${s.ayah || '-'}</div></div>
+          <div class="detail-item"><div class="dt-label">Nama Ibu</div><div class="dt-val">${s.ibu || '-'}</div></div>
+          <div class="detail-item" style="grid-column:1/-1;"><div class="dt-label">Alamat</div><div class="dt-val">${s.alamat || '-'}</div></div>
+        </div>
+      `;
+      openModal('modalDetailSiswa');
+    }
+
+    function exportSiswaExcel() {
+      if (typeof XLSX === 'undefined') return;
+      const rows = getSiswaAktifTP().map((s, i) => ({
+        No: i + 1,
+        NISN: s.nisn,
+        NIPD: s.nipd,
+        'Nama Lengkap': s.nama,
+        JK: s.jk,
+        Kelas: s.kelas || 'Belum Ada',
+        Agama: s.agama,
+        'Tempat Lahir': s.tempatLahir,
+        'Tanggal Lahir': s.tglLahir,
+        'Nama Ayah': s.ayah,
+        'Nama Ibu': s.ibu,
+        Alamat: s.alamat
+      }));
+      const ws = XLSX.utils.json_to_sheet(rows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Siswa Aktif');
+      XLSX.writeFile(wb, `Data_Siswa_Aktif_${currentTP.replace('/', '-')}.xlsx`);
+    }
+
+    // =========================================================================
+    // VIEW 3: WALI KELAS & ROMBEL
+    // =========================================================================
+    function renderRombelTable() {
+      const rombels = getSortedRombels();
+      const siswaAktif = getSiswaAktifTP();
+      const tbody = document.getElementById('rombelTableBody');
+
+      tbody.innerHTML = rombels.map((r, idx) => {
+        const jmlL = siswaAktif.filter(s => s.kelas === r.nama && s.jk === 'L').length;
+        const jmlP = siswaAktif.filter(s => s.kelas === r.nama && s.jk === 'P').length;
+        let badgeCls = 'badge-sky';
+        if (r.tingkat === '8') badgeCls = 'badge-emerald';
+        else if (r.tingkat === '9') badgeCls = 'badge-amber';
+
+        return `
+          <tr>
+            <td class="text-center">${idx + 1}</td>
+            <td class="text-center">Tingkat ${r.tingkat}</td>
+            <td class="text-center"><span class="badge ${badgeCls}">Kelas ${r.nama}</span></td>
+            <td class="font-bold">${r.wali || '<span style="color:var(--text-muted); font-weight:400;">Belum diatur</span>'}</td>
+            <td>${r.nip || '-'}</td>
+            <td class="text-center">${jmlL}</td>
+            <td class="text-center">${jmlP}</td>
+            <td class="text-center font-bold">${jmlL + jmlP}</td>
+            <td class="text-center nowrap">
+              <button type="button" class="btn btn-sky btn-xs" onclick="openEditRombelModal('${r.nama}')">Edit Wali</button>
+              <button type="button" class="btn btn-rose btn-xs" onclick="deleteRombel('${r.nama}')">Hapus</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function openTambahRombelModal() {
+      document.getElementById('formRombelMode').value = 'add';
+      document.getElementById('modalRombelTitle').textContent = 'Tambah Rombongan Belajar Baru';
+      document.getElementById('formRombelTingkat').disabled = false;
+      document.getElementById('formRombelNama').disabled = false;
+      document.getElementById('formRombelNama').value = '';
+      document.getElementById('formRombelWali').value = '';
+      document.getElementById('formRombelNip').value = '';
+      openModal('modalRombel');
+    }
+
+    function openEditRombelModal(namaRombel) {
+      const r = appState.rombel.find(item => item.nama === namaRombel);
+      if (!r) return;
+      document.getElementById('formRombelMode').value = 'edit';
+      document.getElementById('modalRombelTitle').textContent = `Edit Wali Kelas — Kelas ${r.nama}`;
+      document.getElementById('formRombelTingkat').value = r.tingkat;
+      document.getElementById('formRombelTingkat').disabled = true;
+      document.getElementById('formRombelNama').value = r.nama;
+      document.getElementById('formRombelNama').disabled = true;
+      document.getElementById('formRombelWali').value = r.wali || '';
+      document.getElementById('formRombelNip').value = r.nip || '';
+      openModal('modalRombel');
+    }
+
+    function saveRombelForm() {
+      const mode = document.getElementById('formRombelMode').value;
+      const tingkat = document.getElementById('formRombelTingkat').value;
+      const nama = document.getElementById('formRombelNama').value.trim().toUpperCase();
+      const wali = document.getElementById('formRombelWali').value.trim();
+      const nip = document.getElementById('formRombelNip').value.trim();
+
+      if (!nama) {
+        showToast('Nama rombel wajib diisi (contoh: 7G).', 'error');
+        return;
+      }
+
+      if (mode === 'add') {
+        if (appState.rombel.some(r => r.nama === nama)) {
+          showToast(`Kelas ${nama} sudah terdaftar!`, 'error');
+          return;
+        }
+        appState.rombel.push({ tingkat, nama, wali, nip });
+        showToast(`Rombel ${nama} berhasil ditambahkan.`, 'success');
+      } else {
+        const target = appState.rombel.find(r => r.nama === nama);
+        if (target) {
+          target.wali = wali;
+          target.nip = nip;
+        }
+        showToast(`Wali kelas ${nama} berhasil diperbarui.`, 'success');
+      }
+
+      saveToLocalStorage();
+      closeModal('modalRombel');
+      refreshAllViews();
+    }
+
+    function deleteRombel(namaRombel) {
+      if (!confirm(`Hapus rombel ${namaRombel}? Siswa di kelas ini akan berstatus "Belum Ada Kelas".`)) return;
+      appState.rombel = appState.rombel.filter(r => r.nama !== namaRombel);
+      appState.siswa.forEach(s => {
+        if (s.kelas === namaRombel) s.kelas = '';
+      });
+      saveToLocalStorage();
+      refreshAllViews();
+      showToast(`Rombel ${namaRombel} dihapus.`, 'warning');
+    }
+
+    // =========================================================================
+    // VIEW 4: EDIT KELAS SISWA (SATUAN & MASSAL + CATAT RIWAYAT MUTASI)
+    // =========================================================================
+    function initEditKelasView() {
+      selectedSiswaEditKelas.clear();
+      const checkAll = document.getElementById('ekCheckAll');
+      if (checkAll) checkAll.checked = false;
+      populateAllKelasDropdowns();
+      renderEditKelasTable();
+    }
+
+    function renderEditKelasTable() {
+      const tbody = document.getElementById('ekTableBody');
+      if (!tbody) return;
+
+      const siswaAktif = getSiswaAktifTP();
+      const rombels = getSortedRombels();
+
+      const sudahKelas = siswaAktif.filter(s => s.kelas && s.kelas.trim() !== '').length;
+      document.getElementById('ekTotalSiswa').textContent = siswaAktif.length;
+      document.getElementById('ekSudahKelas').textContent = sudahKelas;
+      document.getElementById('ekBelumKelas').textContent = siswaAktif.length - sudahKelas;
+
+      const keyword = (document.getElementById('ekSearchInput')?.value || '').toLowerCase().trim();
+      const filterKelas = document.getElementById('ekFilterKelas')?.value || 'ALL';
+      const filterJK = document.getElementById('ekFilterJK')?.value || 'ALL';
+
+      const filtered = siswaAktif.filter(s => {
+        const nama = (s.nama || '').toLowerCase();
+        const nisn = (s.nisn || '').toLowerCase();
+        const nipd = (s.nipd || '').toLowerCase();
+        const kelas = (s.kelas || '').trim();
+        const jk = (s.jk || '').toUpperCase();
+
+        const cocokSearch = !keyword || nama.includes(keyword) || nisn.includes(keyword) || nipd.includes(keyword);
+        const cocokKelas = filterKelas === 'ALL' || (filterKelas === 'NONE' && kelas === '') || kelas === filterKelas;
+        const cocokJK = filterJK === 'ALL' || jk === filterJK;
+        return cocokSearch && cocokKelas && cocokJK;
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" class="text-center" style="padding:28px; color:var(--text-muted);">Tidak ada data siswa yang sesuai dengan filter.</td></tr>`;
+        updateSelectionCounter();
+        return;
+      }
+
+      tbody.innerHTML = filtered.map((s, idx) => {
+        const kelasSekarang = (s.kelas || '').trim();
+        const checked = (isAdminUnlocked && selectedSiswaEditKelas.has(s.id)) ? 'checked' : '';
+
+        let badgeClass = 'badge-rose';
+        if (kelasSekarang.startsWith('7')) badgeClass = 'badge-sky';
+        else if (kelasSekarang.startsWith('8')) badgeClass = 'badge-emerald';
+        else if (kelasSekarang.startsWith('9')) badgeClass = 'badge-amber';
+
+        const optionsHtml = rombels.map(r =>
+          `<option value="${r.nama}" ${r.nama === kelasSekarang ? 'selected' : ''}>Kelas ${r.nama}</option>`
+        ).join('');
+
+        return `
+          <tr>
+            <td class="text-center">
+              <input type="checkbox" class="ek-row-check" data-id="${s.id}" ${checked} ${isAdminUnlocked ? '' : 'disabled'} onchange="togglePilihSatuEditKelas('${s.id}', this.checked)" />
+            </td>
+            <td class="text-center">${idx + 1}</td>
+            <td class="nowrap">
+              <div class="font-bold">${s.nisn || '-'}</div>
+              <div style="font-size:11px; color:var(--text-muted);">NIPD: ${s.nipd || '-'}</div>
+            </td>
+            <td class="font-bold">${s.nama}</td>
+            <td class="text-center">
+              <span class="badge ${s.jk === 'P' ? 'badge-rose' : 'badge-sky'}">${s.jk}</span>
+            </td>
+            <td class="text-center">
+              <span class="badge ${badgeClass}">${kelasSekarang ? 'Kelas ' + kelasSekarang : 'Belum Ada'}</span>
+            </td>
+            <td>
+              <select id="selectKelas_${s.id}" class="select-control" style="width:100%; padding:6px 8px;" ${isAdminUnlocked ? '' : 'disabled'}>
+                <option value="" ${kelasSekarang === '' ? 'selected' : ''}>-- Belum Ada Kelas --</option>
+                ${optionsHtml}
+              </select>
+            </td>
+            <td class="text-center">
+              ${isAdminUnlocked
+                ? `<button type="button" class="btn btn-sky btn-xs" onclick="simpanKelasSatuan('${s.id}')">Simpan</button>`
+                : `<span class="badge badge-rose">Terkunci</span>`
+              }
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      updateSelectionCounter();
+    }
+
+    function togglePilihSatuEditKelas(idSiswa, isChecked) {
+      if (!isAdminUnlocked) return;
+      if (isChecked) selectedSiswaEditKelas.add(idSiswa);
+      else selectedSiswaEditKelas.delete(idSiswa);
+      updateSelectionCounter();
+    }
+
+    function togglePilihSemuaEditKelas(masterCheckbox) {
+      if (!isAdminUnlocked) return;
+      document.querySelectorAll('.ek-row-check').forEach(cb => {
+        cb.checked = masterCheckbox.checked;
+        const id = cb.getAttribute('data-id');
+        if (masterCheckbox.checked) selectedSiswaEditKelas.add(id);
+        else selectedSiswaEditKelas.delete(id);
+      });
+      updateSelectionCounter();
+    }
+
+    function updateSelectionCounter() {
+      const count = selectedSiswaEditKelas.size;
+      const elCount = document.getElementById('ekTerpilihCount');
+      const btnCount = document.getElementById('ekBtnCount');
+      const btnApply = document.getElementById('btnApplyMassal');
+      if (elCount) elCount.textContent = count;
+      if (btnCount) btnCount.textContent = count;
+      if (btnApply) btnApply.disabled = count === 0;
+    }
+
+    function simpanKelasSatuan(idSiswa) {
+      if (!isAdminUnlocked) {
+        showToast('Buka kunci admin terlebih dahulu untuk mengubah kelas siswa!', 'warning');
+        return;
+      }
+      const selectEl = document.getElementById(`selectKelas_${idSiswa}`);
+      if (!selectEl) return;
+      const kelasBaru = selectEl.value;
+
+      const target = appState.siswa.find(s => s.id === idSiswa);
+      if (target) {
+        const kelasLama = target.kelas || '';
+        if (kelasLama === kelasBaru) {
+          showToast('Tidak ada perubahan kelas.', 'warning');
+          return;
+        }
+        target.kelas = kelasBaru;
+
+        catatLogMutasi({
+          nisn: target.nisn,
+          nama: target.nama,
+          jk: target.jk,
+          jenis: 'Pindah Rombel',
+          perubahan: `${kelasLama ? 'Kelas ' + kelasLama : 'Belum Ada Kelas'} → ${kelasBaru ? 'Kelas ' + kelasBaru : 'Belum Ada Kelas'}`,
+          keterangan: 'Perubahan penempatan kelas satuan'
+        });
+
+        saveToLocalStorage();
+        refreshAllViews();
+        showToast(`Kelas ${target.nama} diubah: ${kelasLama || 'Kosong'} → ${kelasBaru || 'Kosong'}`, 'success');
+      }
+    }
+
+    function terapkanPindahKelasMassal() {
+      if (!isAdminUnlocked) {
+        showToast('Buka kunci admin terlebih dahulu untuk memindahkan kelas!', 'warning');
+        return;
+      }
+      const kelasTujuan = document.getElementById('ekTargetKelasMassal').value;
+      if (!kelasTujuan) {
+        showToast('Silakan pilih kelas tujuan terlebih dahulu.', 'warning');
+        return;
+      }
+      if (selectedSiswaEditKelas.size === 0) return;
+
+      let jumlah = 0;
+      appState.siswa.forEach(s => {
+        if (selectedSiswaEditKelas.has(s.id) && s.kelas !== kelasTujuan) {
+          const kelasLama = s.kelas || '';
+          s.kelas = kelasTujuan;
+          catatLogMutasi({
+            nisn: s.nisn,
+            nama: s.nama,
+            jk: s.jk,
+            jenis: 'Pindah Rombel',
+            perubahan: `${kelasLama ? 'Kelas ' + kelasLama : 'Belum Ada Kelas'} → Kelas ${kelasTujuan}`,
+            keterangan: 'Pemindahan rombel massal'
+          });
+          jumlah++;
+        }
+      });
+
+      selectedSiswaEditKelas.clear();
+      const checkAll = document.getElementById('ekCheckAll');
+      if (checkAll) checkAll.checked = false;
+
+      saveToLocalStorage();
+      refreshAllViews();
+      showToast(`${jumlah} siswa berhasil dipindahkan ke Kelas ${kelasTujuan}.`, 'success');
+    }
+
+    function resetFilterEditKelas() {
+      document.getElementById('ekSearchInput').value = '';
+      document.getElementById('ekFilterKelas').value = 'ALL';
+      document.getElementById('ekFilterJK').value = 'ALL';
+      renderEditKelasTable();
+    }
+
+    // =========================================================================
+    // VIEW 5: RIWAYAT MUTASI SISWA
+    // =========================================================================
+    function renderMutasiTable() {
+      const list = Array.isArray(appState.mutasi) ? appState.mutasi : [];
+      document.getElementById('mutTotalCount').textContent = list.length;
+      document.getElementById('mutMasukCount').textContent = list.filter(m => m.jenis === 'Mutasi Masuk').length;
+      document.getElementById('mutKeluarCount').textContent = list.filter(m => m.jenis === 'Mutasi Keluar').length;
+      document.getElementById('mutRombelCount').textContent = list.filter(m => m.jenis === 'Pindah Rombel' || m.jenis === 'Kenaikan Kelas').length;
+
+      const kw = (document.getElementById('mutSearchInput')?.value || '').toLowerCase().trim();
+      const fJenis = document.getElementById('mutFilterJenis')?.value || 'ALL';
+
+      const filtered = list.filter(m => {
+        const matchKw = !kw ||
+          (m.nama || '').toLowerCase().includes(kw) ||
+          (m.nisn || '').toLowerCase().includes(kw) ||
+          (m.perubahan || '').toLowerCase().includes(kw) ||
+          (m.keterangan || '').toLowerCase().includes(kw);
+        const matchJenis = fJenis === 'ALL' || m.jenis === fJenis;
+        return matchKw && matchJenis;
+      });
+
+      const tbody = document.getElementById('mutasiTableBody');
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="9" class="text-center" style="padding:24px; color:var(--text-muted);">Belum ada riwayat mutasi siswa yang sesuai filter.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map((m, idx) => {
+        let badgeCls = 'badge-amber';
+        if (m.jenis === 'Mutasi Masuk') badgeCls = 'badge-emerald';
+        else if (m.jenis === 'Mutasi Keluar') badgeCls = 'badge-rose';
+        else if (m.jenis === 'Kenaikan Kelas') badgeCls = 'badge-sky';
+
+        return `
+          <tr>
+            <td class="text-center">${idx + 1}</td>
+            <td class="nowrap">${m.tanggal || '-'}</td>
+            <td class="nowrap">${m.nisn || '-'}</td>
+            <td class="font-bold">${m.nama || '-'}</td>
+            <td class="text-center"><span class="badge ${m.jk === 'P' ? 'badge-rose' : 'badge-sky'}">${m.jk || '-'}</span></td>
+            <td class="text-center"><span class="badge ${badgeCls}">${m.jenis}</span></td>
+            <td class="font-bold">${m.perubahan || '-'}</td>
+            <td>${m.keterangan || '-'}</td>
+            <td class="text-center no-print">
+              ${isAdminUnlocked
+                ? `<button type="button" class="btn btn-rose btn-xs" onclick="deleteMutasiLog('${m.id}')">Hapus</button>`
+                : `<span style="font-size:11px; color:var(--text-muted);">-</span>`
+              }
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function openMutasiModal() {
+      if (!isAdminUnlocked) {
+        showToast('Buka kunci admin terlebih dahulu untuk mencatat mutasi!', 'warning');
+        return;
+      }
+      populateAllKelasDropdowns();
+      document.getElementById('formMutJenis').value = 'Mutasi Keluar';
+      document.getElementById('formMutTanggal').value = new Date().toISOString().slice(0, 10);
+      document.getElementById('formMutSekolah').value = '';
+      document.getElementById('formMutNoSurat').value = '';
+      document.getElementById('formMutNamaBaru').value = '';
+      document.getElementById('formMutNisnBaru').value = '';
+
+      const siswaAktif = getSiswaAktifTP();
+      const selSiswa = document.getElementById('formMutSiswaId');
+      selSiswa.innerHTML = siswaAktif.map(s =>
+        `<option value="${s.id}">${s.nama} (${s.nisn || 'Tanpa NISN'}) — ${s.kelas ? 'Kelas ' + s.kelas : 'Belum Ada Kelas'}</option>`
+      ).join('');
+
+      toggleFormMutasiMode();
+      openModal('modalMutasi');
+    }
+
+    function toggleFormMutasiMode() {
+      const jenis = document.getElementById('formMutJenis').value;
+      const keluarGrp = document.getElementById('mutKeluarSelectGroup');
+      const masukGrp = document.getElementById('mutMasukInputGroup');
+      const lblSekolah = document.getElementById('lblMutSekolah');
+
+      if (jenis === 'Mutasi Masuk') {
+        keluarGrp.style.display = 'none';
+        masukGrp.style.display = 'block';
+        lblSekolah.textContent = 'Sekolah Asal Pindahan *';
+        document.getElementById('formMutSekolah').placeholder = 'Contoh: Pindahan dari SMPN 1 Langsa';
+      } else {
+        keluarGrp.style.display = 'flex';
+        masukGrp.style.display = 'none';
+        lblSekolah.textContent = 'Sekolah Tujuan / Alasan Keluar *';
+        document.getElementById('formMutSekolah').placeholder = 'Contoh: Pindah ke SMPN 1 Karang Baru';
+      }
+    }
+
+    function saveMutasiForm() {
+      if (!isAdminUnlocked) {
+        showToast('Buka kunci admin terlebih dahulu!', 'warning');
+        return;
+      }
+      const jenis = document.getElementById('formMutJenis').value;
+      const tanggal = document.getElementById('formMutTanggal').value;
+      const sekolah = document.getElementById('formMutSekolah').value.trim();
+      const noSurat = document.getElementById('formMutNoSurat').value.trim();
+
+      if (!tanggal || !sekolah) {
+        showToast('Tanggal mutasi dan sekolah asal/tujuan wajib diisi!', 'error');
+        return;
+      }
+
+      if (jenis === 'Mutasi Keluar') {
+        const siswaId = document.getElementById('formMutSiswaId').value;
+        const target = appState.siswa.find(s => s.id === siswaId);
+        if (!target) {
+          showToast('Pilih peserta didik terlebih dahulu.', 'error');
+          return;
+        }
+        const kelasAsal = target.kelas ? `Kelas ${target.kelas}` : 'Belum Ada Kelas';
+        target.status = 'Mutasi Keluar';
+
+        catatLogMutasi({
+          tanggal,
+          nisn: target.nisn,
+          nama: target.nama,
+          jk: target.jk,
+          jenis: 'Mutasi Keluar',
+          perubahan: `${kelasAsal} → Keluar (${sekolah})`,
+          keterangan: noSurat ? `No. Surat: ${noSurat}` : 'Mutasi keluar resmi'
+        });
+        showToast(`Mutasi keluar ${target.nama} berhasil dicatat.`, 'success');
+      } else {
+        const namaBaru = document.getElementById('formMutNamaBaru').value.trim();
+        if (!namaBaru) {
+          showToast('Nama lengkap siswa baru wajib diisi!', 'error');
+          return;
+        }
+        const nisnBaru = document.getElementById('formMutNisnBaru').value.trim();
+        const jkBaru = document.getElementById('formMutJkBaru').value;
+        const kelasBaru = document.getElementById('formMutKelasBaru').value;
+
+        appState.siswa.push({
+          id: 'S' + Date.now(),
+          tp: currentTP,
+          nisn: nisnBaru,
+          nipd: '',
+          nama: namaBaru,
+          jk: jkBaru,
+          kelas: kelasBaru,
+          agama: 'Islam',
+          tempatLahir: '',
+          tglLahir: '',
+          ayah: '',
+          ibu: '',
+          alamat: '',
+          status: 'Aktif'
+        });
+
+        catatLogMutasi({
+          tanggal,
+          nisn: nisnBaru,
+          nama: namaBaru,
+          jk: jkBaru,
+          jenis: 'Mutasi Masuk',
+          perubahan: `Dari ${sekolah} → ${kelasBaru ? 'Kelas ' + kelasBaru : 'Belum Ada Kelas'}`,
+          keterangan: noSurat ? `No. Surat: ${noSurat}` : 'Mutasi masuk resmi'
+        });
+        showToast(`Mutasi masuk ${namaBaru} berhasil dicatat.`, 'success');
+      }
+
+      saveToLocalStorage();
+      closeModal('modalMutasi');
+      refreshAllViews();
+    }
+
+    function deleteMutasiLog(id) {
+      if (!isAdminUnlocked) return;
+      if (!confirm('Hapus catatan riwayat mutasi ini?')) return;
+      appState.mutasi = appState.mutasi.filter(m => m.id !== id);
+      saveToLocalStorage();
+      renderMutasiTable();
+      showToast('Catatan riwayat mutasi dihapus.', 'warning');
+    }
+
+    function exportMutasiExcel() {
+      if (typeof XLSX === 'undefined') return;
+      const rows = (appState.mutasi || []).map((m, i) => ({
+        No: i + 1,
+        Tanggal: m.tanggal,
+        NISN: m.nisn,
+        'Nama Peserta Didik': m.nama,
+        JK: m.jk,
+        'Jenis Mutasi': m.jenis,
+        'Perubahan / Asal & Tujuan': m.perubahan,
+        'No. Surat / Keterangan': m.keterangan
+      }));
+      const ws = XLSX.utils.json_to_sheet(rows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Riwayat Mutasi');
+      XLSX.writeFile(wb, `Riwayat_Mutasi_Siswa_SMPN2KSP.xlsx`);
+    }
+
+    // =========================================================================
+    // VIEW 6: DATA ALUMNI & NILAI
+    // =========================================================================
+    function renderAlumniTable() {
+      const tahunList = [...new Set(appState.alumni.map(a => a.tahunLulus))].sort().reverse();
+      const selTahun = document.getElementById('alumniFilterTahun');
+      const prevTahun = selTahun.value || 'ALL';
+      selTahun.innerHTML = `<option value="ALL">Semua Tahun Lulus</option>` +
+        tahunList.map(t => `<option value="${t}">Lulusan ${t}</option>`).join('');
+      selTahun.value = prevTahun;
+
+      const kw = (document.getElementById('alumniSearchInput').value || '').toLowerCase().trim();
+      const fTahun = selTahun.value;
+
+      const filtered = appState.alumni.filter(a => {
+        const matchKw = !kw ||
+          (a.nama || '').toLowerCase().includes(kw) ||
+          (a.nisn || '').toLowerCase().includes(kw) ||
+          (a.noIjazah || '').toLowerCase().includes(kw);
+        const matchTh = fTahun === 'ALL' || a.tahunLulus === fTahun;
+        return matchKw && matchTh;
+      });
+
+      const tbody = document.getElementById('alumniTableBody');
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" class="text-center" style="padding:24px; color:var(--text-muted);">Belum ada data alumni.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map((a, idx) => {
+        const vals = Object.values(a.nilai || {}).map(Number).filter(v => !isNaN(v) && v > 0);
+        const avg = vals.length ? (vals.reduce((acc, v) => acc + v, 0) / vals.length).toFixed(2) : '-';
+        return `
+          <tr>
+            <td class="text-center">${idx + 1}</td>
+            <td>${a.nisn || '-'}</td>
+            <td class="font-bold">${a.nama}</td>
+            <td class="text-center"><span class="badge ${a.jk === 'P' ? 'badge-rose' : 'badge-sky'}">${a.jk}</span></td>
+            <td class="text-center"><span class="badge badge-lavender">${a.tahunLulus}</span></td>
+            <td>${a.noIjazah || '-'}</td>
+            <td class="text-center font-bold">${avg}</td>
+            <td class="text-center nowrap">
+              <button type="button" class="btn btn-sky btn-xs" onclick="openAlumniModal('${a.id}')">Nilai / Edit</button>
+              <button type="button" class="btn btn-rose btn-xs" onclick="deleteAlumni('${a.id}')">Hapus</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function openAlumniModal(id = null) {
+      document.getElementById('formAlumniId').value = id || '';
+      const existing = id ? appState.alumni.find(a => a.id === id) : null;
+
+      document.getElementById('formAlumniNama').value = existing ? existing.nama : '';
+      document.getElementById('formAlumniNisn').value = existing ? existing.nisn : '';
+      document.getElementById('formAlumniJk').value = existing ? existing.jk : 'L';
+      document.getElementById('formAlumniTahun').value = existing ? existing.tahunLulus : '2025';
+      document.getElementById('formAlumniIjazah').value = existing ? existing.noIjazah : '';
+      document.getElementById('formAlumniLanjut').value = existing ? (existing.lanjut || '') : '';
+
+      const gradesBody = document.getElementById('alumniGradesBody');
+      gradesBody.innerHTML = MAPEL_IJAZAH.map((mapel, i) => {
+        const val = existing && existing.nilai ? (existing.nilai[mapel] ?? '') : '';
+        return `
+          <tr>
+            <td class="text-center">${i + 1}</td>
+            <td>${mapel}</td>
+            <td class="text-center">
+              <input type="number" min="0" max="100" step="0.01" class="grade-input" data-mapel="${mapel}" value="${val}" />
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      openModal('modalAlumni');
+    }
+
+    function saveAlumniForm() {
+      const nama = document.getElementById('formAlumniNama').value.trim();
+      if (!nama) {
+        showToast('Nama alumni wajib diisi!', 'error');
+        return;
+      }
+      const nilaiObj = {};
+      document.querySelectorAll('#alumniGradesBody .grade-input').forEach(inp => {
+        const m = inp.getAttribute('data-mapel');
+        const v = parseFloat(inp.value);
+        if (!isNaN(v)) nilaiObj[m] = v;
+      });
+
+      const id = document.getElementById('formAlumniId').value;
+      const payload = {
+        nama,
+        nisn: document.getElementById('formAlumniNisn').value.trim(),
+        jk: document.getElementById('formAlumniJk').value,
+        tahunLulus: document.getElementById('formAlumniTahun').value.trim() || '2025',
+        noIjazah: document.getElementById('formAlumniIjazah').value.trim(),
+        lanjut: document.getElementById('formAlumniLanjut').value.trim(),
+        nilai: nilaiObj
+      };
+
+      if (id) {
+        const idx = appState.alumni.findIndex(a => a.id === id);
+        if (idx !== -1) appState.alumni[idx] = { ...appState.alumni[idx], ...payload };
+        showToast('Data alumni berhasil diperbarui.', 'success');
+      } else {
+        payload.id = 'AL' + Date.now();
+        appState.alumni.push(payload);
+        showToast('Data alumni baru ditambahkan.', 'success');
+      }
+
+      saveToLocalStorage();
+      closeModal('modalAlumni');
+      renderAlumniTable();
+    }
+
+    function deleteAlumni(id) {
+      if (!confirm('Hapus data alumni ini?')) return;
+      appState.alumni = appState.alumni.filter(a => a.id !== id);
+      saveToLocalStorage();
+      renderAlumniTable();
+      showToast('Data alumni dihapus.', 'warning');
+    }
+
+    // =========================================================================
+    // VIEW 7: DATA GTK
+    // =========================================================================
+    function renderGtkTable() {
+      const kw = (document.getElementById('gtkSearchInput').value || '').toLowerCase().trim();
+      const fJenis = document.getElementById('gtkFilterJenis').value;
+
+      const filtered = appState.gtk.filter(g => {
+        const matchKw = !kw ||
+          (g.nama || '').toLowerCase().includes(kw) ||
+          (g.nip || '').toLowerCase().includes(kw) ||
+          (g.mapel || '').toLowerCase().includes(kw);
+        const matchJenis = fJenis === 'ALL' || g.jenis === fJenis;
+        return matchKw && matchJenis;
+      });
+
+      const tbody = document.getElementById('gtkTableBody');
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" class="text-center" style="padding:24px; color:var(--text-muted);">Tidak ada data GTK.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map((g, idx) => `
+        <tr>
+          <td class="text-center">${idx + 1}</td>
+          <td class="font-bold">${g.nama}</td>
+          <td>${g.nip || '-'}</td>
+          <td class="text-center"><span class="badge ${g.jk === 'P' ? 'badge-rose' : 'badge-sky'}">${g.jk}</span></td>
+          <td>${g.jenis}</td>
+          <td><span class="badge badge-emerald">${g.status}</span></td>
+          <td>${g.mapel || '-'}</td>
+          <td class="text-center nowrap">
+            <button type="button" class="btn btn-sky btn-xs" onclick="openGtkModal('${g.id}')">Edit</button>
+            <button type="button" class="btn btn-rose btn-xs" onclick="deleteGtk('${g.id}')">Hapus</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function openGtkModal(id = null) {
+      document.getElementById('formGtkId').value = id || '';
+      document.getElementById('modalGtkTitle').textContent = id ? 'Edit Data GTK' : 'Tambah Data GTK';
+      const g = id ? appState.gtk.find(item => item.id === id) : null;
+
+      document.getElementById('formGtkNama').value = g ? g.nama : '';
+      document.getElementById('formGtkNip').value = g ? g.nip : '';
+      document.getElementById('formGtkJk').value = g ? g.jk : 'L';
+      document.getElementById('formGtkJenis').value = g ? g.jenis : 'Guru';
+      document.getElementById('formGtkStatus').value = g ? g.status : 'PNS';
+      document.getElementById('formGtkMapel').value = g ? g.mapel : '';
+      openModal('modalGtk');
+    }
+
+    function saveGtkForm() {
+      const nama = document.getElementById('formGtkNama').value.trim();
+      if (!nama) {
+        showToast('Nama GTK wajib diisi!', 'error');
+        return;
+      }
+      const id = document.getElementById('formGtkId').value;
+      const payload = {
+        nama,
+        nip: document.getElementById('formGtkNip').value.trim(),
+        jk: document.getElementById('formGtkJk').value,
+        jenis: document.getElementById('formGtkJenis').value,
+        status: document.getElementById('formGtkStatus').value,
+        mapel: document.getElementById('formGtkMapel').value.trim()
+      };
+
+      if (id) {
+        const idx = appState.gtk.findIndex(g => g.id === id);
+        if (idx !== -1) appState.gtk[idx] = { ...appState.gtk[idx], ...payload };
+        showToast('Data GTK diperbarui.', 'success');
+      } else {
+        payload.id = 'G' + Date.now();
+        appState.gtk.push(payload);
+        showToast('Data GTK ditambahkan.', 'success');
+      }
+
+      saveToLocalStorage();
+      closeModal('modalGtk');
+      renderGtkTable();
+    }
+
+    function deleteGtk(id) {
+      if (!confirm('Hapus data GTK ini?')) return;
+      appState.gtk = appState.gtk.filter(g => g.id !== id);
+      saveToLocalStorage();
+      renderGtkTable();
+      showToast('Data GTK dihapus.', 'warning');
+    }
+
+    // =========================================================================
+    // VIEW 8: SETTINGS & BACKUP
+    // =========================================================================
+    function loadSettingsForm() {
+      const s = appState.settings;
+      document.getElementById('setPemkab').value = s.pemkab || '';
+      document.getElementById('setDinas').value = s.dinas || '';
+      document.getElementById('setSekolah').value = s.sekolah || '';
+      document.getElementById('setNpsn').value = s.npsn || '';
+      document.getElementById('setAlamat').value = s.alamat || '';
+      document.getElementById('setKepsek').value = s.kepsek || '';
+      document.getElementById('setNipKepsek').value = s.nipKepsek || '';
+      document.getElementById('setTempatTgl').value = s.tempatTgl || '';
+    }
+
+    function saveSettingsForm() {
+      appState.settings.pemkab = document.getElementById('setPemkab').value.trim();
+      appState.settings.dinas = document.getElementById('setDinas').value.trim();
+      appState.settings.sekolah = document.getElementById('setSekolah').value.trim();
+      appState.settings.npsn = document.getElementById('setNpsn').value.trim();
+      appState.settings.alamat = document.getElementById('setAlamat').value.trim();
+      appState.settings.kepsek = document.getElementById('setKepsek').value.trim();
+      appState.settings.nipKepsek = document.getElementById('setNipKepsek').value.trim();
+      appState.settings.tempatTgl = document.getElementById('setTempatTgl').value.trim();
+
+      saveToLocalStorage();
+      applyBrandingAndKop();
+      showToast('Pengaturan identitas sekolah disimpan.', 'success');
+    }
+
+    function handleLogoUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        appState.settings.logo = e.target.result;
+        saveToLocalStorage();
+        applyBrandingAndKop();
+        showToast('Logo sekolah berhasil diperbarui.', 'success');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function exportBackupJson() {
+      const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Backup_SIGAP_SMPN2KSP_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importBackupJson(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!parsed || !Array.isArray(parsed.siswa)) {
+            throw new Error('Format tidak valid');
+          }
+          if (!Array.isArray(parsed.mutasi)) parsed.mutasi = [];
+          appState = parsed;
+          saveToLocalStorage();
+          refreshAllViews();
+          showToast('Database berhasil dipulihkan dari file backup!', 'success');
+        } catch (err) {
+          showToast('File backup JSON tidak valid.', 'error');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function resetToDefaultData() {
+      if (!confirm('Kembalikan seluruh data ke contoh awal? Data yang belum di-backup akan tertimpa.')) return;
+      appState = buildDefaultData();
+      saveToLocalStorage();
+      refreshAllViews();
+      showToast('Data berhasil dikembalikan ke kondisi awal.', 'warning');
+    }
+
+    // =========================================================================
+    // VIEW 9: UPLOAD DAPODIK EXCEL
+    // =========================================================================
+    function downloadTemplateDapodik() {
+      if (typeof XLSX === 'undefined') return;
+      const sample = [
+        {
+          Nama: 'Contoh Nama Siswa',
+          NISN: '0123456888',
+          NIPD: '25111',
+          JK: 'L',
+          Rombel: '7A',
+          'Tempat Lahir': 'Kualasimpang',
+          'Tanggal Lahir': '2013-05-10',
+          Agama: 'Islam',
+          'Nama Ayah': 'Nama Ayah',
+          'Nama Ibu': 'Nama Ibu',
+          Alamat: 'Kota Kualasimpang'
+        }
+      ];
+      const ws = XLSX.utils.json_to_sheet(sample);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Template Dapodik');
+      XLSX.writeFile(wb, 'Template_Import_Siswa_SIGAP.xlsx');
+    }
+
+    function handleDapodikUpload(event) {
+      const file = event.target.files[0];
+      if (!file || typeof XLSX === 'undefined') return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const data = new Uint8Array(e.target.result);
+        const workbook = XLSX.read(data, { type: 'array' });
+        const sheet = workbook.Sheets[workbook.SheetNames[0]];
+        const rows = XLSX.utils.sheet_to_json(sheet, { defval: '' });
+
+        let imported = 0;
+        rows.forEach((r, idx) => {
+          const nama = String(r['Nama'] || r['Nama Lengkap'] || r['NAMA'] || '').trim();
+          if (!nama) return;
+
+          const rawKelas = String(r['Rombel'] || r['Rombel Saat Ini'] || r['Kelas'] || '').replace(/kelas\s*/i, '').trim().toUpperCase();
+          const rawJk = String(r['JK'] || r['L/P'] || r['Jenis Kelamin'] || 'L').trim().toUpperCase().startsWith('P') ? 'P' : 'L';
+
+          appState.siswa.push({
+            id: 'S' + Date.now() + '_' + idx,
+            tp: currentTP,
+            nama,
+            nisn: String(r['NISN'] || '').trim(),
+            nipd: String(r['NIPD'] || r['NIS'] || '').trim(),
+            jk: rawJk,
+            kelas: rawKelas,
+            agama: String(r['Agama'] || 'Islam').trim(),
+            tempatLahir: String(r['Tempat Lahir'] || '').trim(),
+            tglLahir: String(r['Tanggal Lahir'] || '').trim(),
+            ayah: String(r['Nama Ayah'] || r['Ayah'] || '').trim(),
+            ibu: String(r['Nama Ibu'] || r['Ibu'] || '').trim(),
+            alamat: String(r['Alamat'] || '').trim(),
+            status: 'Aktif'
+          });
+          imported++;
+        });
+
+        saveToLocalStorage();
+        refreshAllViews();
+        document.getElementById('dapodikPreviewBox').innerHTML = `
+          <div style="padding:12px 16px; background:var(--emerald-50); border:1px solid var(--emerald-200); border-radius:8px; color:var(--emerald-800); font-weight:600;">
+            Berhasil mengimpor ${imported} peserta didik ke Tahun Pelajaran ${currentTP}. Silakan cek di menu Data Siswa Aktif atau atur kelasnya di menu Edit Kelas Siswa.
+          </div>
+        `;
+        showToast(`${imported} data siswa berhasil diimpor!`, 'success');
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    // =========================================================================
+    // VIEW 10: NAIK KELAS & TINGGAL KELAS
+    // =========================================================================
+    function renderKenaikanPreview() {
+      const tpAsal = document.getElementById('knTpAsal').value;
+      const list = getSiswaAktifTP(tpAsal);
+      const tbody = document.getElementById('kenaikanTableBody');
+
+      if (list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="text-center" style="padding:20px; color:var(--text-muted);">Tidak ada siswa aktif pada TP ${tpAsal}.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = list.map((s, idx) => {
+        const kls = (s.kelas || '').trim();
+        let proyeksi = 'Belum Ada Kelas';
+        if (kls.startsWith('7')) proyeksi = 'Naik ke Tingkat 8 (' + kls.replace('7', '8') + ')';
+        else if (kls.startsWith('8')) proyeksi = 'Naik ke Tingkat 9 (' + kls.replace('8', '9') + ')';
+        else if (kls.startsWith('9')) proyeksi = 'Lulus → Masuk Data Alumni';
+
+        return `
+          <tr>
+            <td class="text-center">${idx + 1}</td>
+            <td>${s.nisn || '-'}</td>
+            <td class="font-bold">${s.nama}</td>
+            <td class="text-center">${kls || '-'}</td>
+            <td class="text-center">
+              <input type="checkbox" class="kn-tinggal-cb" data-id="${s.id}" onchange="updateProyeksiRow(this, '${kls}')" />
+            </td>
+            <td class="text-center font-bold" id="proyeksi_${s.id}">${proyeksi}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function updateProyeksiRow(cb, kls) {
+      const id = cb.getAttribute('data-id');
+      const cell = document.getElementById(`proyeksi_${id}`);
+      if (cb.checked) {
+        cell.textContent = `Tinggal di Kelas ${kls || '-'}`;
+        cell.style.color = 'var(--rose-700)';
+      } else {
+        let proyeksi = 'Belum Ada Kelas';
+        if (kls.startsWith('7')) proyeksi = 'Naik ke Tingkat 8 (' + kls.replace('7', '8') + ')';
+        else if (kls.startsWith('8')) proyeksi = 'Naik ke Tingkat 9 (' + kls.replace('8', '9') + ')';
+        else if (kls.startsWith('9')) proyeksi = 'Lulus → Masuk Data Alumni';
+        cell.textContent = proyeksi;
+        cell.style.color = '';
+      }
+    }
+
+    function prosesKenaikanKelas() {
+      const tpAsal = document.getElementById('knTpAsal').value;
+      const tpTujuan = document.getElementById('knTpTujuan').value.trim();
+      if (!tpTujuan) {
+        showToast('Isi Tahun Pelajaran tujuan terlebih dahulu.', 'error');
+        return;
+      }
+
+      const tinggalSet = new Set();
+      document.querySelectorAll('.kn-tinggal-cb:checked').forEach(cb => tinggalSet.add(cb.getAttribute('data-id')));
+
+      const siswaAsal = getSiswaAktifTP(tpAsal);
+      let naikCount = 0;
+      let lulusCount = 0;
+
+      siswaAsal.forEach((s, idx) => {
+        const isTinggal = tinggalSet.has(s.id);
+        const kls = (s.kelas || '').trim();
+
+        if (!isTinggal && kls.startsWith('9')) {
+          appState.alumni.push({
+            id: 'AL' + Date.now() + '_' + idx,
+            nisn: s.nisn,
+            nama: s.nama,
+            jk: s.jk,
+            tahunLulus: tpAsal.split('/')[1] || '2026',
+            noIjazah: '',
+            lanjut: '',
+            nilai: {}
+          });
+          catatLogMutasi({
+            nisn: s.nisn,
+            nama: s.nama,
+            jk: s.jk,
+            jenis: 'Kenaikan Kelas',
+            perubahan: `Kelas ${kls} → Lulus (Data Alumni)`,
+            keterangan: `Kelulusan TP ${tpAsal}`
+          });
+          lulusCount++;
+        } else {
+          let kelasBaru = kls;
+          if (!isTinggal) {
+            if (kls.startsWith('7')) kelasBaru = kls.replace('7', '8');
+            else if (kls.startsWith('8')) kelasBaru = kls.replace('8', '9');
+          }
+          appState.siswa.push({
+            ...s,
+            id: 'S' + Date.now() + '_' + idx,
+            tp: tpTujuan,
+            kelas: kelasBaru
+          });
+          catatLogMutasi({
+            nisn: s.nisn,
+            nama: s.nama,
+            jk: s.jk,
+            jenis: 'Kenaikan Kelas',
+            perubahan: `${kls ? 'Kelas ' + kls : '-'} → ${kelasBaru ? 'Kelas ' + kelasBaru : '-'} (${tpTujuan})`,
+            keterangan: isTinggal ? 'Tinggal kelas' : `Kenaikan tingkat ke TP ${tpTujuan}`
+          });
+          naikCount++;
+        }
+      });
+
+      const tpSelect = document.getElementById('globalTpSelect');
+      if (![...tpSelect.options].some(o => o.value === tpTujuan)) {
+        const opt = document.createElement('option');
+        opt.value = tpTujuan;
+        opt.textContent = tpTujuan;
+        tpSelect.appendChild(opt);
+      }
+      tpSelect.value = tpTujuan;
+      currentTP = tpTujuan;
+
+      saveToLocalStorage();
+      refreshAllViews();
+      showToast(`Proses selesai: ${naikCount} siswa berlanjut ke TP ${tpTujuan}, ${lulusCount} siswa menjadi Alumni.`, 'success');
+    }
+
+    // =========================================================================
+    // MODAL & PRINT UTILITIES
+    // =========================================================================
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.add('open');
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove('open');
+    }
+
+    function printModalBox(modalId) {
+      const modal = document.getElementById(modalId);
+      if (!modal) return;
+      document.body.classList.add('printing-modal');
+      modal.classList.add('print-active-modal');
+      window.print();
+      document.body.classList.remove('printing-modal');
+      modal.classList.remove('print-active-modal');
+    }
+
+    // Initialize Application
+    window.addEventListener('DOMContentLoaded', () => {
+      refreshAllViews();
+    });
+  </script>
+</body>
+</html>
